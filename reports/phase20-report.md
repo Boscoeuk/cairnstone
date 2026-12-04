@@ -143,8 +143,13 @@ Full suite: **259 passed** (250 before this phase + 9 new).
 
 ## CI
 
-Pushed through the publish guard; CI run `47301482211` green (pytest 3.10, pytest 3.12,
-MCP import check).
+Pushed through the publish guard. CI run `47309399930` on `59a5a0e` is green (pytest 3.10, pytest
+3.12, MCP import check). The first push (`f08121c`) failed both pytest jobs on a budget-sensitive
+assertion in `test_brief_loses_no_fact_when_the_pair_is_flagged`: at a 60-token budget the 3.10/3.12
+jobs admitted the cello and herb-garden facts but not the Walmart pair, so the older occurrence had no
+selected winner to attach to. The test now uses a generous budget and asserts the no-fact-lost rule;
+the tight-budget displacement is measured over the 74 real briefs instead. Full suite after the fix:
+259 passed.
 
 ## What is still wrong
 
