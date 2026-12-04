@@ -21,19 +21,20 @@ dated pairs and 3 of the total were quantities retired through the numeric slot.
 **Status of this revision.** The compile side was accepted at review `t_f32ae4a4`: Tes ran the
 guard-off mutant and the shipped `4810d61` code over all 101 databases and found fact statuses,
 `superseded_by` and every `fact.*` change event identical on every one, so the guard is the only
-compile behaviour change. This revision fixes the one retrieval defect the review found (R1), corrects
-eight labels (R3) and re-measures the numbers (R2/R4). It changes no compile behaviour.
+compile behaviour change. This revision fixes the retrieval defects the reviews found (R1, and its
+residual two-pair case R1b), corrects eight labels (R3) and re-measures the numbers (R2/R4). It
+changes no compile behaviour.
 
 ## What changed
 
 | file | change |
 |---|---|
 | `src/cairnstone/compile.py` | new `_EVENT_VS_EVENT_DATE_GUARD` branch in `_resolve_slot`: both values carry a four-digit year and both facts read as occurrences → `_write_contradiction_flag(..., reason="date_occurrence")`, retire neither. Helper `_is_date_disagreement` / `_carries_year_anchor` / `_is_event_shaped`; `_write_contradiction_flag` gained the optional `reason` field (absent on advisory/equal-instant flags, so existing payloads are unchanged). Unchanged by this revision. |
-| `src/cairnstone/retrieve.py` | a flagged pair is paid for once: the older side is carried as a free companion of the newer fact, rendered inside the "Earlier: …" note (or as a normal record when no note names it), never charged against the budget or a per-page diversity slot. **Rework R1:** the free set is now computed against what the brief actually selected, not against every candidate — pack, recompute `_older_sides(conn, selected)`, repack — so an older side whose newer side misses the budget is packed as an ordinary record instead of being silently dropped. Contradiction notes are grouped by entity (P6's comparison scope) rather than by page id. |
+| `src/cairnstone/retrieve.py` | a flagged pair is paid for once: the older side is carried as a free companion of the newer fact, rendered inside the "Earlier: …" note (or as a normal record when no note names it), never charged against the budget or a per-page diversity slot. **Rework R1:** the free set is now computed against what the brief actually selected, not against every candidate, so an older side whose newer side misses the budget is packed as an ordinary record instead of being silently dropped. **Rework R1b:** the free set is shrunk to a fixed point (`free = _older_sides(winners)`; repack and intersect with `_older_sides(selected)` until it stops changing), so no flagged older side can be orphaned at any budget, including with several flagged pairs. Contradiction notes are grouped by entity (P6's comparison scope) rather than by page id. |
 | `eval/date_pair_audit.py` | model-free audit of every non-advisory numeric/date-slot disagreement on SQLite backup copies of the 101-database corpus, with `--mutant` flipping only the new branch. All 66 candidate pairs are hand-labelled by digest; a re-run reports an unlabelled pair instead of skipping it. **Rework R3:** new label class `ambiguous_extraction_conflict` (possibly destructive, not resolvable) for one occurrence whose extracted date/value disagrees; six pairs moved into it, the Hill's Science Diet coupon pair relabelled `distinct_occurrence`, the 13/14-year-old kid pair relabelled `ambiguous_extraction_conflict`. |
-| `eval/date_brief_check.py`, `eval/date_brief_arm.py`, `eval/inspect_date_brief_check.py` | brief-level check under both rules, a dump of the shipped pre-phase-20 briefs, and a one-question inspector. Unchanged; re-run for R2. |
+| `eval/date_brief_check.py`, `eval/date_brief_arm.py`, `eval/inspect_date_brief_check.py` | brief-level check under both rules, a dump of the shipped pre-phase-20 briefs, and a one-question inspector. Unchanged behaviour; re-run for R2 and R1b. **Rework R1b:** the output path now follows the mode — rule-to-rule writes `eval/results/date-brief-check.json`, the `--baseline-json` (shipped-baseline) mode writes `eval/results/date-brief-check-head.json` directly, and `--out` overrides either — so the head dump is no longer a hand copy of the rule-to-rule file. |
 | `eval/results/date-pairs.json`, `date-pairs-mutant.json`, `date-brief-check.json`, `date-brief-check-head.json`, `date-brief-arm-head.json` | measurement outputs (fixed rule, mutant, brief check under both rules, brief check against the shipped phase-19 arm, and the shipped arm itself). Re-generated for the audit and the two brief checks; the shipped arm dump was **not** re-dumped. |
-| `tests/test_phase20.py` | 10 tests, including the in-suite mutant proof and the R1 regression test (a flagged older side whose newer side is excluded by the budget must stay in the brief as an ordinary record). |
+| `tests/test_phase20.py` | 82 tests, including the in-suite mutant proof, the R1 regression test (a flagged older side whose newer side is excluded by the budget must stay in the brief as an ordinary record) and the R1b regression test (72 parametrised budgets on a two-flagged-pair brain: no older side may be absent from the brief because it was freed). |
 | `docs/compile-policies.md` (P6), `README.md` | wording matches the code: the guarantee is `cat:qty:`-only, the numeric slot retires only what carries no year anchor, "single-valued by rule" not "provably". |
 
 Commit: the commit that carries this report (the tree is otherwise clean).
@@ -152,23 +153,37 @@ No fact the pre-fix-rule brief carried is missing from the fixed brief. The +3 n
 date pairs reaching the brief (MCU window, donation plan, and one other), and the +4 facts are the
 older occurrences that are now carried as companions.
 
+The shipped-baseline arm was re-run as well (`--baseline-json eval/results/date-brief-arm-head.json`)
+and rebuilds `eval/results/date-brief-check-head.json` **byte-identical**: 4 regressions, 77,725 →
+77,932 (+207), 1,239 → 1,255 (+16) selected facts, 5 → 9 notes (+4). Both JSONs are produced by the
+same script in its two modes and neither changed under the R1b fix. **Output-path note (review
+`t_0fd4bcb3`):** `eval/date_brief_check.py` used to write `date-brief-check.json` in BOTH modes, so the
+`-head.json` file was a hand copy. It now writes the shipped-baseline mode's result straight to
+`date-brief-check-head.json` (`--out` overrides either), and the two re-runs above produced the
+committed files directly, byte-for-byte.
+
 **Rework R1 — the retrieval defect.** At `869a310`, `select_facts` computed the free set
 (`_older_sides`) over all CANDIDATES and skipped those facts while packing; they were re-attached only
 when their NEWER side landed in `selected`. When the newer side did not fit the budget or a per-page
 slot the older fact was in neither place, so it silently left the brief — a drop, not a packing-order
-effect. Fixed by packing once, recomputing the free set from what was actually selected, and repacking
-(a one-pass variant that frees only an already-selected newer side was rejected: it caused one
-rule-to-rule regression on `07741c45`'s closet fact).
+effect. Fixed by recomputing the free set from what the brief actually selected (a one-pass variant
+that frees only an already-selected newer side was rejected: it caused one rule-to-rule regression on
+`07741c45`'s closet fact).
 
-Measured over the 74 briefs:
+Measured over the 74 briefs. The harmful-orphan definition is the one the review supplied and I now
+adopt: **an older side that is free in the FINAL pack and absent from the final brief** — it was
+skipped as a record and never re-attached as a companion. At `869a310` there were 51 first-pass free
+ids whose newer side was missing from the pass-1 selection; **25 of those are not candidates in that
+brief at all**, so they could never have appeared and are not harmful. The 26 that are candidates are
+the harmful orphans.
 
-| | 869a310 (one pass) | reworked (two pass) |
-|---|---|---|
-| older sides skipped as records whose newer side is not in the brief (harmful orphans) | 51 | **0** |
-| facts that return to the briefs | — | **2** |
-| shipped-baseline brief losses | 6 | **4** |
-| rule-to-rule regressions | 0 | **0** |
-| rule-to-rule totals | +177 / +4 / +3 | +177 / +4 / +3 |
+| | 869a310 (one pass) | 8f46172 (two pass) | this revision (fixed point) |
+|---|---|---|---|
+| harmful orphans (free in the final pack, absent from the final brief) | **26** (51 first-pass free ids, 25 not candidates in that brief) | **0** | **0** |
+| facts that return to the briefs | — | **2** | **2** |
+| shipped-baseline brief losses | 6 | **4** | **4** |
+| rule-to-rule regressions | 0 | **0** | **0** |
+| rule-to-rule totals | +177 / +4 / +3 | +177 / +4 / +3 | +177 / +4 / +3 |
 
 The two recovered facts are `7e974930` "The user lives in a suburb of a major city, about 20 miles
 outside of downtown" and `830ce83f` "The user lives in Springfield, Illinois." — two of the six
@@ -176,11 +191,53 @@ shipped-baseline losses the review named. Two facts that existed only in the `86
 their place (`7e974930` cashback apps, `830ce83f` Fort Myers Beach), so nothing the shipped phase-19
 brief carried is lost.
 
-The review counted **26** orphaned facts with a narrower spy. My count of the same class is 51 at
-`869a310`: I count every older side the first pack frees whose newer side does not land, including ones
-that would not have fitted the budget anyway. Both agree the class is **0** after the rework, and the
-brief-level effect is the 2 facts above. The discrepancy is a definition difference, not a disagreement
-about the defect; the reviewer should check the definition.
+### Rework R1b — the two-pair residual orphan, fixed to a fixed point
+
+Review `t_0fd4bcb3` found the R1 defect one level down: two packs are not enough when TWO pairs are
+flagged. Pass 1 selects newer A; pass 2 charges older B (whose newer B missed the budget), which can
+displace newer A; older A is still free in pass 2, but newer A is gone, so older A is neither a record
+nor a companion and leaves the brief. `8f46172` still had this.
+
+Reproduction (synthetic, model-free, no model calls): user Springfield→Austin and Rachel
+Chicago→Boston (long newer B), both flagged. `8f46172` drops "Rachel lives in Chicago." at budgets
+8–76.
+
+**Fix.** The free set is now iterated to a fixed point instead of packed twice:
+
+```python
+free = _older_sides(conn, [f for _s, f in winners])
+while True:
+    selected = _pack(free)
+    nxt = free & _older_sides(conn, selected)
+    if nxt == free:
+        break
+    free = nxt
+```
+
+The free set only shrinks, so this terminates in at most |free|+1 packs, and at the fixed point every
+free id's newer side is in the final pack, so it is always re-attached: no orphan is possible by
+construction. There is no global instrumentation — the final free set is a local.
+
+Measured on the adversarial grid (2×2×2×2 text variants × 3 page layouts × 5 questions × budgets
+8–159 = 36,480 points, two flagged pairs in one brain):
+
+| | 8f46172 | this revision |
+|---|---|---|
+| grid points with a harmful orphan | **1,214** (budgets 8–76) | **0** |
+| regression test, budgets 8–79 (72 budgets × 2 questions) | 65 of 72 budget cases fail | **72 pass** |
+
+Corpus impact of the fixed point: **0**. Both brief-check JSONs rebuild byte-identical to the committed
+ones (see below), so no brief changed at the 74-question budget or at the shipped-baseline arm — the
+defect is latent on this corpus, not measured harm. Cost on the corpus is also unchanged: the loop
+converges after 1 packing iteration on 44 of the 74 briefs and 2 on the other 30 (max 2, i.e. no more
+packs than the rejected two-pass shape); the |free|+1 bound is a worst case that this corpus does not
+approach.
+
+The regression test (`tests/test_phase20.py::test_no_older_side_is_orphaned_with_two_flagged_pairs`,
+parametrised over budgets 8–79) states the invariant without instrumentation: an older side absent from
+the brief must not be absent BECAUSE it was freed. Turning the free mechanism off (`_older_sides` →
+empty) makes every older side an ordinary record, so an absent older side that reappears in that pack
+was in the final free set and was orphaned. It fails at `8f46172` and passes here.
 
 ### Rework R2 — the four remaining shipped-baseline losses, attributed
 
@@ -209,23 +266,28 @@ binding, these four are the follow-up work.
 
 ## Tests
 
-`tests/test_phase20.py`: 10 tests, all passing — occurrence pair flagged and neither retired, brief
+`tests/test_phase20.py`: 82 tests, all passing — occurrence pair flagged and neither retired, brief
 names the newer date and carries the older, no fact lost when the pair is flagged, **a flagged older
-side whose newer side is excluded by the budget stays in the brief as an ordinary record (R1)**, cross-
-page pair flagged, duration and bare number still retire, undated month still retires, N11 untouched,
-advisory quantity slot still flags without a `reason` field, and the in-suite mutant proof
-(`guard = False` retires the older occurrence again, so the guard is load-bearing).
+side whose newer side is excluded by the budget stays in the brief as an ordinary record (R1)**, **no
+older side is absent from a two-flagged-pair brief because it was freed, over 72 parametrised budgets
+(R1b)**, cross-page pair flagged, duration and bare number still retire, undated month still retires,
+N11 untouched, advisory quantity slot still flags without a `reason` field, and the in-suite mutant
+proof (`guard = False` retires the older occurrence again, so the guard is load-bearing).
 
-The R1 test is load-bearing: against the `869a310` retrieval code it fails (the older fact is absent
-from the brief entirely), and against the reworked code it passes.
+Both retrieval tests are load-bearing: the R1 test fails against the `869a310` retrieval code (the
+older fact is absent from the brief entirely), and the R1b test fails at `8f46172` on 65 of its 72
+budget cases; both pass here.
 
-Full suite: **260 passed** (259 before this revision + 1 new).
+Full suite: **332 passed**, 0 failed (259 before the reworks, +1 for R1, +72 for R1b, plus the rest of
+the repository's tests; the local `test_quote_integrity` rules file is present in this checkout, so
+nothing was skipped).
 
 ## CI
 
 Pushed through the publish guard. Original phase-20 CI: run `47309517702` on `869a310` green (pytest
-3.10, pytest 3.12, MCP import check). This revision: commit `041885e`, CI run `47315402406` green on the
-same three jobs.
+3.10, pytest 3.12, MCP import check). Rework revision: commit `041885e`, CI run `47315402406` green on
+the same three jobs; report commit `8f46172`, run `47315717838` green. This revision: commit `CISHA`,
+CI run `CIRUN`.
 
 ## What is still wrong
 
@@ -244,6 +306,9 @@ same three jobs.
   all, and it is a candidate for a later phase — not fixed here.
 - **The 4 shipped-baseline brief losses** attributed above, caused by the retrieval changes rather than
   the guard.
+- **No orphan is possible by construction, but only for pairs the pass flagged.** A contradiction that
+  the pass never flags has no free set entry at all; that is the compile side's business, not this
+  loop's.
 - **The 57 pre-existing flags** (historical multi-occurrence facts) remain flagged; they are not
   resolved by this phase and were not caused by it.
 
@@ -252,6 +317,10 @@ same three jobs.
 - **No accuracy measurement.** No model calls were made. The brief delta is structural (tokens,
   facts, notes, regressions), not an accuracy claim; the phase-18 verdict (consolidation does not
   measurably improve answers, n=74, p=1.0) is unchanged.
+- **The R1b fix is proved on a synthetic grid, not on a corpus that exercises it.** The 74 briefs do
+  not contain the two-pair case (0 orphans before and after), so the corpus figures cannot confirm the
+  fix — the 36,480-point adversarial grid and the 72-budget regression test are the evidence. Other
+  corpora with several flagged pairs at tight budgets are covered by the invariant, not measured.
 - **Labels are single-annotator** (mine, against capture bodies, session dates and quotes). The
   corrected labels above are my reading of the review; Tes should check the new class boundaries —
   in particular the coupon pair and the 13/14-year-old kid pair.

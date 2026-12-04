@@ -18,12 +18,17 @@ No model calls; embeddings are read from the brain's own cache, exactly as
 eval/ku_mechanism.py does.
 
 Usage: .venv/bin/python eval/date_brief_check.py
-       .venv/bin/python eval/date_brief_check.py --baseline-json <path>
+       .venv/bin/python eval/date_brief_check.py --baseline-json <path> [--out <path>]
 
 With `--baseline-json` the "old" arm is taken from a dump produced by
 `eval/date_brief_arm.py` in a checkout of the PRE-phase-20 code, so the
 regression check compares the fixed brief against the brief the shipped code
 actually produced, not against a locally reconstructed pre-guard arm.
+
+The output path follows the mode (phase 20 R1b review note: the head dump used
+to be written over `date-brief-check.json` and copied by hand): rule-to-rule
+writes `eval/results/date-brief-check.json`, and the shipped-baseline mode
+writes `eval/results/date-brief-check-head.json`. `--out` overrides either.
 """
 
 import argparse
@@ -87,7 +92,13 @@ def main():
     parser.add_argument("--baseline-json", default=None,
                         help="dump from eval/date_brief_arm.py in the "
                              "pre-phase-20 checkout; used as the 'old' arm")
+    parser.add_argument("--out", default=None,
+                        help="output JSON path (default: date-brief-check.json, "
+                             "or date-brief-check-head.json with --baseline-json)")
     args = parser.parse_args()
+    out = Path(args.out) if args.out else (
+        OUT.with_name("date-brief-check-head.json")
+        if args.baseline_json else OUT)
     baseline = None
     if args.baseline_json:
         baseline = json.loads(Path(args.baseline_json).read_text())["arms"]
@@ -199,8 +210,9 @@ def main():
           % (totals["notes_old"], totals["notes_fixed"], totals["new_notes"]))
     print("budget exceeded: old %d, fixed %d"
           % (totals["budget_exceeded_old"], totals["budget_exceeded_fixed"]))
-    OUT.write_text(json.dumps({"budget_tokens": budget, "totals": totals,
+    out.write_text(json.dumps({"budget_tokens": budget, "totals": totals,
                                "rows": detail}, indent=1))
+    print("wrote %s" % out)
 
 
 if __name__ == "__main__":

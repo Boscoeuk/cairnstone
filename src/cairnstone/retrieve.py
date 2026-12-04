@@ -682,13 +682,27 @@ def select_facts(conn, brain_id, question, budget_tokens):
     # not "its newer side is a candidate". Freeing every candidate's older side
     # silently DROPPED the older fact when the newer side did not fit the budget
     # or a per-page slot: it was skipped as a record and never re-attached as a
-    # companion (measured: 26 orphaned facts over the 74 briefs, mostly older
-    # location flags, two of them shipped-baseline losses). Pack once, recompute
-    # the free set from what actually landed, then repack. A one-pass variant
-    # that frees only an already-selected newer side was rejected: it caused one
-    # rule-to-rule regression (07741c45 closet).
-    selected = _pack(_older_sides(conn, [f for _s, f in winners]))
-    selected = _pack(_older_sides(conn, selected))
+    # companion (measured: 26 harmful orphans over the 74 briefs, mostly older
+    # location flags, two of them shipped-baseline losses).
+    #
+    # Phase 20 R1b: two packs are still not enough. With two flagged pairs, pass
+    # 1 selects newer A; pass 2 charges older B (whose newer B missed the
+    # budget), which can displace newer A; older A stays free in pass 2 but
+    # newer A is gone, so older A is neither a record nor a companion — the same
+    # drop one level down (measured: 1,214 of 36,480 grid points on a synthetic
+    # two-pair brain; corpus impact 0 over the 74 briefs). Shrink the free set to
+    # a FIXED POINT instead: it only ever shrinks, so this terminates in at most
+    # |free|+1 packs, and at the fixed point every free id's newer side is in the
+    # final pack, so it is always re-attached — no orphan is possible by
+    # construction. A one-pass variant that frees only an already-selected newer
+    # side was rejected: it caused one rule-to-rule regression (07741c45 closet).
+    free = _older_sides(conn, [f for _s, f in winners])
+    while True:
+        selected = _pack(free)
+        nxt = free & _older_sides(conn, selected)
+        if nxt == free:
+            break
+        free = nxt
 
     # Phase 20: attach the older side of any flagged contradiction whose NEWER
     # side this brief already carries (cluster losers, and pairs the pass flagged
@@ -697,7 +711,9 @@ def select_facts(conn, brain_id, question, budget_tokens):
     # diversity slot — and build_brief renders them inside the "Earlier: ..."
     # note, or as a normal record when no note names them. An older side whose
     # newer side did NOT reach the brief is not free: it was packed above as an
-    # ordinary record, so a flagged older fact is never dropped from a brief.
+    # ordinary record. Since the free set is the fixed point above, every id in
+    # it has its newer side in the final pack, so a flagged older fact is never
+    # dropped from a brief.
     by_id = {f["id"]: f for _s, f in winners}
     seen = {f["id"] for f in selected}
 

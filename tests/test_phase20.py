@@ -238,6 +238,57 @@ def test_flagged_older_side_stays_when_its_newer_side_misses_the_budget(db):
     assert not by_id[older].get("companion"), sel
 
 
+@pytest.mark.parametrize("budget", range(8, 80))
+def test_no_older_side_is_orphaned_with_two_flagged_pairs(db, budget):
+    """Rework R1b: a fixed-point free set, not two packs.
+
+    Two packs are not enough with two flagged pairs. Pass 1 selects newer A;
+    pass 2 charges older B (its newer B missed the budget), which can displace
+    newer A; older A is still free in pass 2 but newer A is gone, so older A is
+    neither a record nor a companion and leaves the brief. That is the R1 drop
+    one level down (measured: 1,214 of 36,480 grid points on this brain).
+
+    The invariant, stated without instrumentation: an older side absent from the
+    brief must not be absent BECAUSE it was freed. Turning the free mechanism
+    off (`_older_sides` -> empty) makes every older side an ordinary record, so
+    if the absent older side reappears in that pack it was in the final free set
+    and was orphaned. Parametrised over the budgets where the defect showed.
+    """
+    o_a, n_a, o_b, n_b = _write(db, [
+        ("people/user", "user", "The user lives in Springfield, Illinois.",
+         "2023-06-01T00:00:00+00:00"),
+        ("people/user", "user", "The user lives in Austin.",
+         "2023-06-05T00:00:00+00:00"),
+        ("people/rachel", "rachel", "Rachel lives in Chicago.",
+         "2023-06-02T00:00:00+00:00"),
+        ("people/rachel", "rachel",
+         "Rachel lives in Boston" + " with a long commute and many neighbours"
+         " and a small garden and a dog" * 2, "2023-06-06T00:00:00+00:00"),
+    ])
+    result = consolidate(db[0], db[1])
+    assert result["flagged"] == 2 and result["superseded"] == 0, result
+
+    olders = {o_a: "The user lives in Springfield, Illinois.",
+              o_b: "Rachel lives in Chicago."}
+    for question in ("Rachel Chicago user",
+                     "Does Rachel live in Chicago or the user in Austin?"):
+        _s, brief, sel = retrieve.build_brief(db[0], db[1], question, budget)
+        ids = {f["id"] for f in sel}
+        absent = [o for o in olders if o not in ids]
+        if not absent:
+            continue
+        saved = retrieve._older_sides
+        retrieve._older_sides = lambda conn, selected: set()
+        try:
+            _s2, brief2, sel2 = retrieve.build_brief(db[0], db[1], question,
+                                                     budget)
+        finally:
+            retrieve._older_sides = saved
+        packed_without_freeing = {f["id"] for f in sel2}
+        orphaned = [o for o in absent if o in packed_without_freeing]
+        assert orphaned == [], (question, budget, orphaned, brief)
+
+
 def test_cross_page_occurrence_pair_is_flagged(db):
     """P6 compares by entity, not by page: the same claim restated on
     misc/user and people/user is one pair."""
