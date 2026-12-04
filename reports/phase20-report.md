@@ -286,8 +286,10 @@ nothing was skipped).
 
 Pushed through the publish guard. Original phase-20 CI: run `47309517702` on `869a310` green (pytest
 3.10, pytest 3.12, MCP import check). Rework revision: commit `041885e`, CI run `47315402406` green on
-the same three jobs; report commit `8f46172`, run `47315717838` green. This revision: commit `CISHA`,
-CI run `CIRUN`.
+the same three jobs; report commit `8f46172`, run `47315717838` green. This revision (R1b): commit
+`6ffda25`, CI run `47320098775` green on the same three jobs (mcp import check, pytest 3.10, pytest
+3.12). The CI run on the commit that carries this report is recorded on the review card
+(`t_0a5aea1c` → Tes re-review), so this report names the code commit it describes.
 
 ## What is still wrong
 
