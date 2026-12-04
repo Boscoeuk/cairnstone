@@ -1,0 +1,13 @@
+{
+ "captures": 212,
+ "code_sha": "63521eb7b500d31892f21b5041d616ec18d3297a",
+ "compile_consolidated": false,
+ "compile_finished_utc": "2026-11-16T12:36:57Z",
+ "compile_started_utc": "2026-11-16T12:08:10Z",
+ "config_sha256": "768d25ffe8fd5d62b4c07a3d352cd5770ff013204a6b7ccfcb97d74239ac3582",
+ "dataset_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+ "db_sha256": "ad74baa33a9587a23a07f23bd37a99e806387c7fc2487c0996700a127e59a4e6",
+ "facts": 455,
+ "question_id": "07741c45",
+ "run_head_sha": "e424007c84d30e27cb6216395ca4ae8040f929af"
+}

@@ -1,15 +1,15 @@
 {
- "code_sha": "028e3240cd0f289ae271c1e8d51cfdf61bc22811",
- "config_sha256": "9e24486081157264d3b20b18790ba6aa49e31d0818e96dc12363e139167a6004",
+ "code_sha": "63521eb7b500d31892f21b5041d616ec18d3297a",
+ "config_sha256": "768d25ffe8fd5d62b4c07a3d352cd5770ff013204a6b7ccfcb97d74239ac3582",
  "consolidation": {
-  "duplicates_linked": 0,
+  "duplicates_linked": 5,
   "flagged": 0,
-  "superseded": 0
+  "superseded": 1
  },
- "created_utc": "2026-11-13T20:33:54Z",
- "db_sha256": "9102ce4992f57abc98df13280aa16536dd1273233b11af2f9ee0b3b9a11d9bbb",
+ "created_utc": "2026-11-17T21:36:04Z",
+ "db_sha256": "ff7722afff260cb67b7bc28a140b587295e5acdff20d3365f25e832fb90a4b76",
  "max_mutation_rate": 0.2,
  "question_id": "e61a7584",
- "run_head_sha": "a84e55a111f40e9f5d6e6f207155d9b91f0fa50c",
- "source_db_sha256": "8646ec311371aace8599f7911acd6d1713af409a8a5116a214b65a8eda83d67b"
+ "run_head_sha": "e424007c84d30e27cb6216395ca4ae8040f929af",
+ "source_db_sha256": "667596b431b904edcfadff52e7a513a6bb934afe66b87c785cca3017d6f6cbdd"
 }

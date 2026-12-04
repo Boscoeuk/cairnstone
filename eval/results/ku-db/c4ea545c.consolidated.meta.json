@@ -1,0 +1,15 @@
+{
+ "code_sha": "63521eb7b500d31892f21b5041d616ec18d3297a",
+ "config_sha256": "768d25ffe8fd5d62b4c07a3d352cd5770ff013204a6b7ccfcb97d74239ac3582",
+ "consolidation": {
+  "duplicates_linked": 10,
+  "flagged": 29,
+  "superseded": 0
+ },
+ "created_utc": "2026-11-17T15:29:39Z",
+ "db_sha256": "fd8145a9cdc5286daae1422400ff6ad1f8e2da23c092e3d1ae4a4237062cad26",
+ "max_mutation_rate": 0.2,
+ "question_id": "c4ea545c",
+ "run_head_sha": "e424007c84d30e27cb6216395ca4ae8040f929af",
+ "source_db_sha256": "b3a6112b57c78674a0ef90e682b94be33531686af548c4897911e78bf6f08cca"
+}
