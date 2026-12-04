@@ -773,7 +773,12 @@ def _resolve_slot(conn, entries, key, superseded_ids, commit=True):
       measurement, so the pair is flagged (phase 18 A3; phase 19 made the slot
       advisory, so neither reading is retired);
     - the slot is advisory (quantity, location, occupation): both stay active
-      and the pair is flagged (D5b, phase 19).
+      and the pair is flagged (D5b, phase 19);
+    - phase 20: the two facts disagree about a DATE on a non-advisory slot
+      (both values carry a calendar anchor and both facts read as occurrences):
+      two dated occurrences are not one attribute changing, so both stay active
+      and the pair is flagged. `_EVENT_VS_EVENT_DATE_GUARD = False` is the
+      pre-phase-20 mutant.
     """
     superseded = flagged = 0
 
@@ -810,6 +815,19 @@ def _resolve_slot(conn, entries, key, superseded_ids, commit=True):
         if _is_event_fact(old_row["text"]) and not _is_event_fact(
                 winner[1]["text"]) and not key.startswith("cat:qty:"):
             continue  # N11: event history is not retracted by a later state
+        if (_EVENT_VS_EVENT_DATE_GUARD
+                and _is_date_disagreement(old_value, winner[0],
+                                          old_row["text"],
+                                          winner[1]["text"])):
+            # Phase 20: two dated occurrences are not one attribute changing —
+            # flag the pair and retire neither, so the brief can name the newer
+            # date without deleting the older occurrence.
+            if _write_contradiction_flag(conn, old_row["id"], winner[1]["id"],
+                                         key, old_value, winner[0],
+                                         commit=commit,
+                                         reason="date_occurrence"):
+                flagged += 1
+            continue
         if _is_advisory_slot(key):
             if _write_contradiction_flag(conn, old_row["id"], winner[1]["id"],
                                          key, old_value, winner[0],
@@ -824,22 +842,29 @@ def _resolve_slot(conn, entries, key, superseded_ids, commit=True):
 
 
 def _write_contradiction_flag(conn, old_id, new_id, key, old_value, new_value,
-                              commit=True):
+                              commit=True, reason=None):
     """Record an advisory contradiction between two active facts (phase 14 D5b).
 
     Writes one `fact.contradiction_flagged` change event, keyed on the older
     fact. Neither fact is retracted: the flag is advisory. Writing is idempotent
     — an identical event is not duplicated, so repeated consolidation passes do
     not grow the event log. Returns True when a new event was written.
+
+    Phase 20: `reason` names the branch that flagged the pair
+    ("date_occurrence" for the event-vs-event date guard) so retrieval can tell
+    a dated-occurrence flag from an advisory-slot or equal-instant one.
     """
-    payload = json.dumps({
+    payload = {
         "contradicts": new_id,
         "slot": key,
         "values": [
             list(v) if isinstance(v, tuple) else v
             for v in (old_value, new_value)
         ],
-    })
+    }
+    if reason:
+        payload["reason"] = reason
+    payload = json.dumps(payload)
     already = conn.execute(
         "SELECT 1 FROM change_events WHERE kind = 'fact.contradiction_flagged'"
         " AND subject_id = ? AND payload_json = ? LIMIT 1",
@@ -1014,6 +1039,71 @@ def _is_event_fact(text):
     if _EVENT_MARKER_RE.search(text):
         return True
     return bool(_MARRIED_VERB_RE.search(text))
+
+
+# Phase 20: a disagreement about a DATE is not a single-valued attribute that
+# changed. Two facts that pin the same slot to different calendar dates are two
+# occurrences ("went to Walmart on 2023-06-03" / "... on 2023-07-08"), a
+# rescheduled occurrence, a different measurement window ("4 MCU films in the 3
+# months before 2023-05-20" / "5 ... before 2023-05-29"), or a dataset
+# restatement. Retiring the older deletes a true fact whenever the two are
+# separate occurrences, and the pass cannot tell which reading is right, so the
+# pair is flagged and neither fact is retired: safety over resolution, and both
+# values stay visible in the brief.
+#
+# Scope: the numeric/date slot only. `cat:qty:` and the categorical advisory
+# slots already flag; a plain-number disagreement ("32 years old" / "30 years
+# old") carries no calendar anchor, is single-valued by rule, and still retires.
+# N11's event->state exemption is untouched (it runs first, and this branch
+# requires both facts to read as occurrences).
+#
+# The guard is a module flag so the measurement mutant can switch exactly this
+# branch off and reproduce the pre-phase-20 pass (eval/date_pair_audit.py
+# --mutant, tests/test_phase20.py).
+_EVENT_VS_EVENT_DATE_GUARD = True
+
+# Calendar anchors a slot VALUE can carry: a four-digit YEAR.
+# `_split_subject_slot` emits dates as separate lowercased tokens
+# ("2023-08-12" becomes "2023", "08", "12"), so a value carries a calendar year
+# exactly when one of its tokens is a year. A bare month ("in March" / "in
+# April") is NOT enough: without a year the claim may be two undated
+# statements rather than two dated occurrences, and the existing single-valued
+# behaviour is kept for it (test_contradiction_superseded).
+_YEAR_TOKEN_RE = re.compile(r"^(?:19|20)\d\d$")
+
+_DATE_IN_TEXT_RE = re.compile(r"\b(?:19|20)\d\d\b")
+
+
+def _carries_year_anchor(value):
+    """True when a slot value carries a four-digit calendar year."""
+    tokens = value if isinstance(value, tuple) else ((value,) if value else ())
+    return any(_YEAR_TOKEN_RE.match(str(t)) for t in tokens)
+
+
+def _is_event_shaped(text):
+    """True when a fact reads as an occurrence rather than a standing state.
+
+    N11's marker covers life-event phrasings; a claim pinned to a calendar year
+    is the same shape — it says when something happened, not how something
+    stands — even when no marker verb is present ("went to Walmart on ...",
+    "plans to donate ... on ...").
+    """
+    return bool(_is_event_fact(text) or _DATE_IN_TEXT_RE.search(text or ""))
+
+
+def _is_date_disagreement(old_value, new_value, old_text, new_text):
+    """True when two facts disagree about a DATE on a non-advisory slot.
+
+    Both values must carry a calendar YEAR and both facts must read as
+    occurrences. A quantity ("6 months", "20 titles"), a bare number ("32
+    years old") and an undated month ("in March" / "in April") carry no year, so
+    they stay single-valued by rule and still retire. Known false-positive
+    class, accepted and disclosed: a quantity restated alongside a year
+    ("2,000 followers in 2023" / "2,500 ... in 2023") is flagged rather than
+    retired — the flag costs resolution, never a fact.
+    """
+    return (_carries_year_anchor(old_value) and _carries_year_anchor(new_value)
+            and _is_event_shaped(old_text) and _is_event_shaped(new_text))
 
 
 def _slot_value(slot, raw):

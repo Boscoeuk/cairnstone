@@ -1,0 +1,1386 @@
+{
+ "mode": "mutant",
+ "guard": false,
+ "databases": 101,
+ "records": 66,
+ "distinct_pairs": 66,
+ "corpus_retirements": 9,
+ "retired": [
+  {
+   "db": "08e075c7.db",
+   "id": 26,
+   "text": "The user has been using a Fitbit Charge 3 for 6 months as of 2023-06-18",
+   "by": 392
+  },
+  {
+   "db": "gpt4_76048e76.db",
+   "id": 94,
+   "text": "User has been listening to the original cast recording of Dear Evan Hansen nonstop since December 2022",
+   "by": 229
+  },
+  {
+   "db": "07741c44.db",
+   "id": 88,
+   "text": "The user plans to donate their old dress shoes to the local charity thrift store on 2023-08-12",
+   "by": 296
+  },
+  {
+   "db": "07741c45.db",
+   "id": 15,
+   "text": "The user plans to donate their old dress shoes to the local charity thrift store on 2023-05-27",
+   "by": 344
+  },
+  {
+   "db": "4d6b87c8.db",
+   "id": 132,
+   "text": "User has a to-watch list of 20 titles as of 2023-05-20",
+   "by": 329
+  },
+  {
+   "db": "a1eacc2a.db",
+   "id": 45,
+   "text": "The user is 32 years old",
+   "by": 225
+  },
+  {
+   "db": "b6019101.db",
+   "id": 378,
+   "text": "The user watched 4 MCU films in the 3 months before 2023-05-20 (since 2023-02-20)",
+   "by": 406
+  },
+  {
+   "db": "c7dc5443.db",
+   "id": 54,
+   "text": "The user went to Walmart on 2023-06-03",
+   "by": 441
+  },
+  {
+   "db": "e66b632c.db",
+   "id": 276,
+   "text": "The user's friend's baby shower is on 2023-06-11",
+   "by": 367
+  }
+ ],
+ "pairs": [
+  {
+   "sig": "e0e5b74f6f25",
+   "key": "user friend baby shower on",
+   "entity": "user",
+   "older": "The user's friend's baby shower is on 2023-06-11",
+   "newer": "The user's friend's baby shower is on 2023-07-02",
+   "older_stamp": "2023-06-04T02:16:00+00:00",
+   "newer_stamp": "2023-06-25T05:25:00+00:00",
+   "same_instant": false,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "ambiguous_reschedule",
+   "reason": "baby shower 2023-06-11 -> 2023-07-02: the same 'coming up next weekend' sentence recurs three weeks later; a moved shower and a repeated sentence look identical",
+   "outcomes": {
+    "retire": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/e66b632c.db"
+   ]
+  },
+  {
+   "sig": "1488a7430aaa",
+   "key": "user plan to donate their old dress shoe to local charity thrift store on",
+   "entity": "user",
+   "older": "The user plans to donate their old dress shoes to the local charity thrift store on 2023-08-12",
+   "newer": "The user plans to donate their old dress shoes to the local charity thrift store on 2023-12-02",
+   "older_stamp": "2023-08-11T02:38:00+00:00",
+   "newer_stamp": "2023-11-30T11:44:00+00:00",
+   "same_instant": false,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "ambiguous_reschedule",
+   "reason": "dress-shoe donation plan 2023-08-12 -> 2023-12-02: the same sentence ('donate ... this Saturday') recurs 3.5 months later, so the corpus cannot tell a postponed plan from a second donation",
+   "outcomes": {
+    "retire": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/07741c44.db"
+   ]
+  },
+  {
+   "sig": "a275e662c93c",
+   "key": "user plan to donate their old dress shoe to local charity thrift store on",
+   "entity": "user",
+   "older": "The user plans to donate their old dress shoes to the local charity thrift store on 2023-05-27",
+   "newer": "The user plans to donate their old dress shoes to the local charity thrift store on 2023-06-03",
+   "older_stamp": "2023-05-25T10:04:00+00:00",
+   "newer_stamp": "2023-05-29T15:01:00+00:00",
+   "same_instant": false,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "ambiguous_reschedule",
+   "reason": "dress-shoe donation plan 2023-05-27 -> 2023-06-03: the same 'this Saturday' sentence recurs 4 days later; reschedule and repeated statement are indistinguishable",
+   "outcomes": {
+    "retire": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/07741c45.db"
+   ]
+  },
+  {
+   "sig": "956e335fd014",
+   "key": "user went to walmart on",
+   "entity": "shopping",
+   "older": "The user went to Walmart on 2023-06-03",
+   "newer": "The user went to Walmart on 2023-07-08",
+   "older_stamp": "2023-06-10T02:11:00+00:00",
+   "newer_stamp": "2023-07-10T19:09:00+00:00",
+   "same_instant": false,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "dataset_duplicate",
+   "reason": "Walmart 2023-06-03 -> 2023-07-08: the two captures carry identical 2,841-character bodies (only the 'Session date:' header differs), so the two dates are one utterance restamped, not two visits",
+   "outcomes": {
+    "retire": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c7dc5443.db"
+   ]
+  },
+  {
+   "sig": "aca2ec8dd5cc",
+   "key": "user turned on",
+   "entity": "user",
+   "older": "The user turned 32 on 2023-04-30",
+   "newer": "The user turned 32 on 2023-05-28",
+   "older_stamp": "2023-05-30T00:02:00+00:00",
+   "newer_stamp": "2023-05-30T00:02:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "dataset_self_contradiction",
+   "reason": "'turned 32 on 2023-04-30' and 'turned 32 on 2023-05-28': the two dates cannot both be the birthday, so newest-first is the only rule available",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/affe2881.db"
+   ]
+  },
+  {
+   "sig": "c847bfce409b",
+   "key": "user year old",
+   "entity": "user",
+   "older": "The user is 32 years old",
+   "newer": "The user is 30 years old",
+   "older_stamp": "2023-05-05T09:39:00+00:00",
+   "newer_stamp": "2023-05-30T15:25:00+00:00",
+   "same_instant": false,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "dataset_self_contradiction",
+   "reason": "age 32 -> 30: the user cannot lose two years in 25 days (2023-05-05 -> 2023-05-30); newest-first is the only available rule, so retiring 32 is rule-correct",
+   "outcomes": {
+    "retire": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/a1eacc2a.db"
+   ]
+  },
+  {
+   "sig": "07ab28c6d9be",
+   "key": "arnold palmer won master at augusta national golf club",
+   "entity": "arnold palmer",
+   "older": "Arnold Palmer won the 1958 Masters at Augusta National Golf Club.",
+   "newer": "Arnold Palmer won the 1962 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Arnold Palmer won the 1958 and 1962 Masters: two separate wins, not one attribute changing",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "9f8d31340f8c",
+   "key": "arnold palmer won master at augusta national golf club",
+   "entity": "arnold palmer",
+   "older": "Arnold Palmer won the 1958 Masters at Augusta National Golf Club.",
+   "newer": "Arnold Palmer won the 1964 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Arnold Palmer won the 1958 and 1964 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "324a7a4047a3",
+   "key": "arnold palmer won master at augusta national golf club",
+   "entity": "arnold palmer",
+   "older": "Arnold Palmer won the 1958 Masters at Augusta National Golf Club.",
+   "newer": "Arnold Palmer won the 1970 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Arnold Palmer won the 1958 and 1970 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "fc164261ad09",
+   "key": "arnold palmer won master at augusta national golf club",
+   "entity": "arnold palmer",
+   "older": "Arnold Palmer won the 1962 Masters at Augusta National Golf Club.",
+   "newer": "Arnold Palmer won the 1964 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Arnold Palmer won the 1962 and 1964 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "655bf141d658",
+   "key": "arnold palmer won master at augusta national golf club",
+   "entity": "arnold palmer",
+   "older": "Arnold Palmer won the 1962 Masters at Augusta National Golf Club.",
+   "newer": "Arnold Palmer won the 1970 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Arnold Palmer won the 1962 and 1970 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "52caa96ee895",
+   "key": "arnold palmer won master at augusta national golf club",
+   "entity": "arnold palmer",
+   "older": "Arnold Palmer won the 1964 Masters at Augusta National Golf Club.",
+   "newer": "Arnold Palmer won the 1970 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Arnold Palmer won the 1964 and 1970 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "dc920f662a1a",
+   "key": "daytona postponed until following day due to rain",
+   "entity": "daytona 500",
+   "older": "The 2020 Daytona 500 was postponed until the following day due to rain",
+   "newer": "The 1965 Daytona 500 was postponed until the following day due to rain",
+   "older_stamp": "2023-05-14T17:21:00+00:00",
+   "newer_stamp": "2023-05-14T17:21:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "the 2020 and the 1965 Daytona 500 were both postponed for rain: two races",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/72e3ee87.db"
+   ]
+  },
+  {
+   "sig": "7fe05dfd5c87",
+   "key": "giorgio mammoliti presented motion in to request province to increase fine speeding which did not pass with vote and th time presented",
+   "entity": "giorgio mammoliti",
+   "older": "Giorgio Mammoliti presented a motion in December 2004 to request the province to increase fines for speeding, which did not pass with a vote of 10-33 and was the 4th time presented.",
+   "newer": "Giorgio Mammoliti presented a motion in January 2006 to request the province to increase fines for speeding, which did not pass with a vote of 5-37 and was the 6th time presented",
+   "older_stamp": "2023-05-22T23:45:00+00:00",
+   "newer_stamp": "2023-05-22T23:45:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Mammoliti presented the speeding-fines motion in December 2004 and again in January 2006 (different votes and ordinal counts): two motions",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/lme-db/0e5e2d1a.db"
+   ]
+  },
+  {
+   "sig": "137bf8904df7",
+   "key": "giorgio mammoliti presented motion in to request province to provide funding affordable housing in toronto which did not pass with vote and th time presented",
+   "entity": "giorgio mammoliti",
+   "older": "Giorgio Mammoliti presented a motion in June 2004 to request the province to provide funding for affordable housing in Toronto, which did not pass with a vote of 15-22 and was the 4th time presented.",
+   "newer": "Giorgio Mammoliti presented a motion in September 2006 to request the province to provide funding for affordable housing in Toronto, which did not pass with a vote of 13-24 and was the 8th time presented",
+   "older_stamp": "2023-05-22T23:45:00+00:00",
+   "newer_stamp": "2023-05-22T23:45:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Mammoliti presented the affordable-housing motion in June 2004 and again in September 2006 (different votes and ordinal counts): two motions",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/lme-db/0e5e2d1a.db"
+   ]
+  },
+  {
+   "sig": "2f22f681889a",
+   "key": "jack nicklaus won british open at muirfield",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1966 British Open at Muirfield.",
+   "newer": "Jack Nicklaus won the 1972 British Open at Muirfield.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1966 and 1972 British Opens at Muirfield: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "51a024cf1ee5",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1963 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1965 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1963 and 1965 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "6c35d032e728",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1963 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1966 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1963 and 1966 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "0b9c4cb2df51",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1963 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1972 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1963 and 1972 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "2cb0925a3878",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1963 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1975 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1963 and 1975 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "6f0c6ea790b9",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1963 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1980 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1963 and 1980 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "0030e0b59cb7",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1963 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1986 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1963 and 1986 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "b9290e26e567",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1965 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1966 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1965 and 1966 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "d33bb7fb7f02",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1965 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1972 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1965 and 1972 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "af65ee4362b3",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1965 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1975 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1965 and 1975 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "931abcc49aaa",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1965 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1980 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1965 and 1980 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "cc4d3ab80669",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1965 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1986 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1965 and 1986 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "a4412b7e9ee9",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1966 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1972 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1966 and 1972 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "c3ac8790c391",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1966 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1975 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1966 and 1975 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "62096fca8a1c",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1966 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1980 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1966 and 1980 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "e10a2cb3394a",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1966 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1986 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1966 and 1986 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "a67bf3b28daf",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1972 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1975 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1972 and 1975 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "a99c1fb75047",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1972 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1980 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1972 and 1980 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "1cd3bc3bd80a",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1972 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1986 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1972 and 1986 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "7a997134a437",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1975 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1980 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1975 and 1980 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "d11151b77114",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1975 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1986 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1975 and 1986 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "865c592e4467",
+   "key": "jack nicklaus won master at augusta national golf club",
+   "entity": "jack nicklaus",
+   "older": "Jack Nicklaus won the 1980 Masters at Augusta National Golf Club.",
+   "newer": "Jack Nicklaus won the 1986 Masters at Augusta National Golf Club.",
+   "older_stamp": "2023-07-25T19:55:00+00:00",
+   "newer_stamp": "2023-07-25T19:55:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Jack Nicklaus won the 1980 and 1986 Masters: two wins",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "10262efec59d",
+   "key": "user asked verse by verse explanation jame formatted in markdown table using only macarthur nasb study bible and esv study bible by crossway",
+   "entity": "session 2023 04 10",
+   "older": "The user asked for a verse-by-verse explanation of James 1:12-18 formatted in a Markdown table, using only the MacArthur NASB Study Bible and the ESV Study Bible by Crossway",
+   "newer": "The user asked for a verse-by-verse explanation of James 1:19-27 formatted in a Markdown table, using only the MacArthur NASB Study Bible and the ESV Study Bible by Crossway",
+   "older_stamp": "2023-04-10T22:00:00+00:00",
+   "newer_stamp": "2023-04-10T22:00:00+00:00",
+   "same_instant": true,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "verse-by-verse James study of 1:12-18 and of 1:19-27: two passages, two requests",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/d7c942c3.db"
+   ]
+  },
+  {
+   "sig": "9f0aaf631c83",
+   "key": "user assigned confidence that pulsechain would launch by",
+   "entity": "pulsechain launch probability estimates",
+   "older": "As of 2023-08-25, the user assigned 0.6 confidence that PulseChain would launch by 2023-09-30",
+   "newer": "As of 2023-08-25, the user assigned 0.8 confidence that PulseChain would launch by 2023-06-30",
+   "older_stamp": "2023-08-25T21:04:00+00:00",
+   "newer_stamp": "2023-08-25T21:04:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "PulseChain forecasts made the same day for different target dates (2023-09-30 at 0.6 / 2023-06-30 at 0.8): two dated predictions, not one changing",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/89941a93.db"
+   ]
+  },
+  {
+   "sig": "636313a54f1f",
+   "key": "user assigned confidence that pulsechain would launch by",
+   "entity": "pulsechain launch probability estimates",
+   "older": "As of 2023-08-25, the user assigned 0.6 confidence that PulseChain would launch by 2023-09-30",
+   "newer": "As of 2023-08-25, the user assigned 0.5 confidence that PulseChain would launch by 2023-08-31",
+   "older_stamp": "2023-08-25T21:04:00+00:00",
+   "newer_stamp": "2023-08-25T21:04:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "PulseChain forecasts for 2023-09-30 at 0.6 and 2023-08-31 at 0.5: two dated predictions",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/89941a93.db"
+   ]
+  },
+  {
+   "sig": "8553954452fb",
+   "key": "user assigned confidence that pulsechain would launch by",
+   "entity": "pulsechain launch probability estimates",
+   "older": "As of 2023-08-25, the user assigned 0.6 confidence that PulseChain would launch by 2023-09-30",
+   "newer": "As of 2023-08-25, the user assigned 0.3 confidence that PulseChain would launch by 2023-08-26",
+   "older_stamp": "2023-08-25T21:04:00+00:00",
+   "newer_stamp": "2023-08-25T21:04:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "PulseChain forecasts for 2023-09-30 at 0.6 and 2023-08-26 at 0.3: two dated predictions",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/89941a93.db"
+   ]
+  },
+  {
+   "sig": "ab7226545ef1",
+   "key": "user assigned confidence that pulsechain would launch by",
+   "entity": "pulsechain launch probability estimates",
+   "older": "As of 2023-08-25, the user assigned 0.8 confidence that PulseChain would launch by 2023-06-30",
+   "newer": "As of 2023-08-25, the user assigned 0.5 confidence that PulseChain would launch by 2023-08-31",
+   "older_stamp": "2023-08-25T21:04:00+00:00",
+   "newer_stamp": "2023-08-25T21:04:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "PulseChain forecasts for 2023-06-30 at 0.8 and 2023-08-31 at 0.5: two dated predictions",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/89941a93.db"
+   ]
+  },
+  {
+   "sig": "6bb445e73e2c",
+   "key": "user assigned confidence that pulsechain would launch by",
+   "entity": "pulsechain launch probability estimates",
+   "older": "As of 2023-08-25, the user assigned 0.8 confidence that PulseChain would launch by 2023-06-30",
+   "newer": "As of 2023-08-25, the user assigned 0.3 confidence that PulseChain would launch by 2023-08-26",
+   "older_stamp": "2023-08-25T21:04:00+00:00",
+   "newer_stamp": "2023-08-25T21:04:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "PulseChain forecasts for 2023-06-30 at 0.8 and 2023-08-26 at 0.3: two dated predictions",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/89941a93.db"
+   ]
+  },
+  {
+   "sig": "4ee85862e217",
+   "key": "user assigned confidence that pulsechain would launch by",
+   "entity": "pulsechain launch probability estimates",
+   "older": "As of 2023-08-25, the user assigned 0.5 confidence that PulseChain would launch by 2023-08-31",
+   "newer": "As of 2023-08-25, the user assigned 0.3 confidence that PulseChain would launch by 2023-08-26",
+   "older_stamp": "2023-08-25T21:04:00+00:00",
+   "newer_stamp": "2023-08-25T21:04:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "PulseChain forecasts for 2023-08-31 at 0.5 and 2023-08-26 at 0.3: two dated predictions",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/89941a93.db"
+   ]
+  },
+  {
+   "sig": "ece58a888843",
+   "key": "user attended book reading event by author emma taylor at local library on",
+   "entity": "user",
+   "older": "The user attended a book reading event by author Emma Taylor at the local library on 2023-11-29",
+   "newer": "User attended a book reading event by author Emma Taylor at the local library on 2023-11-22",
+   "older_stamp": "2023-11-29T21:01:00+00:00",
+   "newer_stamp": "2023-11-29T21:01:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Emma Taylor book reading on 2023-11-29 and on 2023-11-22: two events",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/603deb26.db"
+   ]
+  },
+  {
+   "sig": "2036f393d38f",
+   "key": "user attended effective communication workshop at convention center on",
+   "entity": "user",
+   "older": "User attended the \"Effective Communication\" workshop at the convention center on 2023-05-13",
+   "newer": "The user attended the Effective Communication workshop at the convention center on 2023-05-14",
+   "older_stamp": "2023-05-18T22:27:00+00:00",
+   "newer_stamp": "2023-05-18T22:27:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "Effective Communication workshop on 2023-05-13 and 2023-05-14: two sessions",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/72e3ee87.db"
+   ]
+  },
+  {
+   "sig": "307d9370e391",
+   "key": "user attended full day workshop on project management on",
+   "entity": "user",
+   "older": "The user attended a full-day workshop on project management on 2023-05-16",
+   "newer": "User attended a full-day workshop on project management on 2023-05-10",
+   "older_stamp": "2023-05-17T16:38:00+00:00",
+   "newer_stamp": "2023-05-17T16:38:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "project-management workshop on 2023-05-16 and on 2023-05-10: two sessions",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/cf22b7bf.db"
+   ]
+  },
+  {
+   "sig": "9cebb68e2a53",
+   "key": "user costume fitting at theater costume department on",
+   "entity": "schedule",
+   "older": "The user has costume fittings at the theater's costume department on 2023-04-05",
+   "newer": "The user has costume fittings at the theater's costume department on 2023-04-19",
+   "older_stamp": "2023-05-25T13:53:00+00:00",
+   "newer_stamp": "2023-05-25T13:53:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "costume fittings on 2023-04-05 and 2023-04-19: two fittings",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/0e4e4c46.db"
+   ]
+  },
+  {
+   "sig": "df9991e95852",
+   "key": "user family dinner on",
+   "entity": "user",
+   "older": "The user has a family dinner on 2023-06-10",
+   "newer": "The user has a family dinner on Saturday 2023-06-03",
+   "older_stamp": "2023-06-01T09:48:00+00:00",
+   "newer_stamp": "2023-06-01T09:48:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "family dinner on 2023-06-10 and on 2023-06-03: two dinners",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "8e0a7ff3a36f",
+   "key": "user met jason at techconnect conference on",
+   "entity": "jason",
+   "older": "The user met Jason at the TechConnect conference on 2023-05-16",
+   "newer": "The user met Jason at the TechConnect conference on 2023-02-10/11",
+   "older_stamp": "2023-05-23T20:06:00+00:00",
+   "newer_stamp": "2023-05-23T20:06:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "met Jason at TechConnect on 2023-05-16 and on 2023-02-10/11: two meetings",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/5a4f22c0.db"
+   ]
+  },
+  {
+   "sig": "813d94aa6281",
+   "key": "user received helpful response from member in slack channel freelancer on",
+   "entity": "user",
+   "older": "User received helpful responses from 3 members in the Slack channel for freelancers on 2023-08-03",
+   "newer": "The user received helpful responses from 3 members in the Slack channel for freelancers on 2023-08-05",
+   "older_stamp": "2023-08-05T21:11:00+00:00",
+   "newer_stamp": "2023-08-05T21:11:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "helpful responses in the freelancers Slack on 2023-08-03 and again on 2023-08-05: two sessions",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/031748ae.db"
+   ]
+  },
+  {
+   "sig": "7357b85a7e71",
+   "key": "user woke up at on",
+   "entity": "sleep schedule",
+   "older": "The user woke up at 7:30 am on 2023-05-20",
+   "newer": "The user woke up at 9:30 am on 2023-05-13",
+   "older_stamp": "2023-05-23T01:43:00+00:00",
+   "newer_stamp": "2023-05-23T01:43:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "distinct_occurrence",
+   "reason": "woke at 7:30 on 2023-05-20 and at 9:30 on 2023-05-13: two different mornings",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/dad224aa.db"
+   ]
+  },
+  {
+   "sig": "5a654e382cf6",
+   "key": "ronald mcdonald work crew member at mcdonald in west graysville nj",
+   "entity": "ronald mcdonald",
+   "older": "Ronald McDonald works as a Crew Member at McDonald's in West Graysville, NJ",
+   "newer": "Ronald McDonald works as a Crew Member at McDonald's in West Graysville, NJ since February 2019",
+   "older_stamp": "2023-09-09T10:30:00+00:00",
+   "newer_stamp": "2023-09-09T10:30:00+00:00",
+   "same_instant": true,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "restatement",
+   "reason": "Ronald McDonald's crew-member job restated with 'since February 2019' added: one job",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/f9e8c073.db"
+   ]
+  },
+  {
+   "sig": "b733f59f8331",
+   "key": "user listening to original cast recording dear evan hansen nonstop",
+   "entity": "user",
+   "older": "User has been listening to the original cast recording of Dear Evan Hansen nonstop since December 2022",
+   "newer": "User has been listening to the original cast recording of Dear Evan Hansen nonstop since 2022-12-01",
+   "older_stamp": "2023-03-10T13:21:00+00:00",
+   "newer_stamp": "2023-03-10T17:38:00+00:00",
+   "same_instant": false,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "restatement",
+   "reason": "Dear Evan Hansen 'since December 2022' restated as 'since 2022-12-01' in the same day's later session (both quotes say 'since December'); one claim, two extractions",
+   "outcomes": {
+    "retire": 1
+   },
+   "dbs": [
+    "eval/results/lme-db/gpt4_76048e76.db"
+   ]
+  },
+  {
+   "sig": "a115ca84d154",
+   "key": "user plan to make batch banana pancake on weekend",
+   "entity": "user",
+   "older": "The user plans to make a batch of banana pancakes on the weekend of 2023-03-11",
+   "newer": "The user plans to make a batch of banana pancakes on the weekend of 2023-03-11/2023-03-12",
+   "older_stamp": "2023-03-10T14:04:00+00:00",
+   "newer_stamp": "2023-03-10T14:04:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "restatement",
+   "reason": "banana pancakes on the weekend of 2023-03-11, restated as 2023-03-11/2023-03-12: one plan",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/lme-db/gpt4_76048e76.db"
+   ]
+  },
+  {
+   "sig": "bf80be8c2e29",
+   "key": "user planning trip to new zealand and australia",
+   "entity": "user",
+   "older": "User is planning a trip to New Zealand and Australia for 2024",
+   "newer": "The user is planning a trip to New Zealand and Australia",
+   "older_stamp": "2023-06-18T21:20:00+00:00",
+   "newer_stamp": "2023-06-18T21:20:00+00:00",
+   "same_instant": true,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "restatement",
+   "reason": "trip to New Zealand and Australia 'for 2024' restated without the year: one plan (judgement call: the year detail is dropped, not contradicted)",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/22d2cb42.db"
+   ]
+  },
+  {
+   "sig": "a254db52ebfd",
+   "key": "user rewatched la la land on amazon prime",
+   "entity": "user",
+   "older": "The user recently rewatched \"La La Land\" on Amazon Prime",
+   "newer": "The user rewatched \"La La Land\" on Amazon Prime recently (as of 2023-12-10)",
+   "older_stamp": "2023-12-10T23:17:00+00:00",
+   "newer_stamp": "2023-12-10T23:17:00+00:00",
+   "same_instant": true,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "restatement",
+   "reason": "rewatched La La Land, restated with the session date 2023-12-10 attached: one claim",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/lme-db/c8090214.db"
+   ]
+  },
+  {
+   "sig": "11b933495d81",
+   "key": "user taking english classe at linc program",
+   "entity": "user",
+   "older": "The user has been taking English classes at the LINC program",
+   "newer": "The user has been taking English classes at the LINC program since 2020-11",
+   "older_stamp": "2023-11-05T21:06:00+00:00",
+   "newer_stamp": "2023-11-05T21:06:00+00:00",
+   "same_instant": true,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "restatement",
+   "reason": "English classes at LINC, restated with 'since 2020-11' added: one enrolment",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/06db6396.db"
+   ]
+  },
+  {
+   "sig": "00747c7d465e",
+   "key": "user taking japanese cooking classe",
+   "entity": "user",
+   "older": "The user has been taking Japanese cooking classes since 2023-04-01",
+   "newer": "The user has been taking Japanese cooking classes since April 2023",
+   "older_stamp": "2023-06-02T23:29:00+00:00",
+   "newer_stamp": "2023-06-02T23:29:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "restatement",
+   "reason": "Japanese cooking classes since 2023-04-01 restated as 'since April 2023': one enrolment",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/f685340e.db"
+   ]
+  },
+  {
+   "sig": "5c3970558702",
+   "key": "user turned",
+   "entity": "user",
+   "older": "The user recently turned 32 (as of 2023-04-16).",
+   "newer": "The user recently turned 32 as of 2023-04-16.",
+   "older_stamp": "2023-04-16T02:13:00+00:00",
+   "newer_stamp": "2023-04-16T02:13:00+00:00",
+   "same_instant": true,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "restatement",
+   "reason": "'recently turned 32 (as of 2023-04-16)' and 'recently turned 32 as of 2023-04-16': one claim",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/18bc8abd.db"
+   ]
+  },
+  {
+   "sig": "7a2258fc82bd",
+   "key": "user off coupon hill science diet",
+   "entity": "coupons",
+   "older": "User has a $1 off coupon for Hill's Science Diet",
+   "newer": "User has a $5 off coupon for Hill's Science Diet",
+   "older_stamp": "2023-06-05T18:29:00+00:00",
+   "newer_stamp": "2023-06-05T18:29:00+00:00",
+   "same_instant": true,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "true_update",
+   "reason": "$1 off the Hill's Science Diet coupon became $5 off: the newer value is the current coupon (judgement call: could be two coupons)",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/07741c45.db"
+   ]
+  },
+  {
+   "sig": "11fce6a5a39c",
+   "key": "user saw black key and tame impala at joshua tree music festival",
+   "entity": "user",
+   "older": "User saw The Black Keys and Tame Impala at the Joshua Tree Music Festival",
+   "newer": "User saw The Black Keys, The 1975, and Tame Impala at the Joshua Tree Music Festival.",
+   "older_stamp": "2023-06-01T11:31:00+00:00",
+   "newer_stamp": "2023-06-01T11:31:00+00:00",
+   "same_instant": true,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "true_update",
+   "reason": "Joshua Tree festival lineup grew from two named acts to three: the newer line-up is current",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/72e3ee87.db"
+   ]
+  },
+  {
+   "sig": "adf19cd6fee6",
+   "key": "user to watch list title",
+   "entity": "user",
+   "older": "User has a to-watch list of 20 titles as of 2023-05-20",
+   "newer": "The user has a to-watch list of 25 titles as of 2023-05-22",
+   "older_stamp": "2023-05-20T10:19:00+00:00",
+   "newer_stamp": "2023-05-22T03:27:00+00:00",
+   "same_instant": false,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "true_update",
+   "reason": "to-watch list 20 -> 25 titles, two days apart (2023-05-20 -> 2023-05-22); the list grew, the older count is stale",
+   "outcomes": {
+    "retire": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/4d6b87c8.db"
+   ]
+  },
+  {
+   "sig": "818c69b873a9",
+   "key": "user using fitbit charge month",
+   "entity": "user",
+   "older": "The user has been using a Fitbit Charge 3 for 6 months as of 2023-06-18",
+   "newer": "The user has been using a Fitbit Charge 3 for 9 months as of 2023-09-02",
+   "older_stamp": "2023-06-18T00:59:00+00:00",
+   "newer_stamp": "2023-09-02T01:13:00+00:00",
+   "same_instant": false,
+   "date_disagreement": false,
+   "quantity_measurement": true,
+   "label": "true_update",
+   "reason": "Fitbit Charge 3 tenure 6 -> 9 months: same device, the tenure grew by exactly the elapsed time (captures 2023-06-18 and 2023-09-02); the older value is stale",
+   "outcomes": {
+    "retire": 1
+   },
+   "dbs": [
+    "eval/results/lme-db/08e075c7.db"
+   ]
+  },
+  {
+   "sig": "d1e14191ad33",
+   "key": "user watched mcu film in month before",
+   "entity": "user",
+   "older": "The user watched 4 MCU films in the 3 months before 2023-05-20 (since 2023-02-20)",
+   "newer": "The user watched 5 MCU films in the 3 months before 2023-05-29",
+   "older_stamp": "2023-05-20T04:54:00+00:00",
+   "newer_stamp": "2023-05-29T02:47:00+00:00",
+   "same_instant": false,
+   "date_disagreement": true,
+   "quantity_measurement": true,
+   "label": "true_update",
+   "reason": "MCU films 4 -> 5 in a rolling 3-month window measured 9 days apart; the current answer is 5 (dataset answer 5)",
+   "outcomes": {
+    "retire": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/b6019101.db"
+   ]
+  },
+  {
+   "sig": "ee1b244264cd",
+   "key": "user year old kid",
+   "entity": "user",
+   "older": "The user has a 13-year-old kid",
+   "newer": "The user has a 14-year-old kid",
+   "older_stamp": "2023-05-24T23:29:00+00:00",
+   "newer_stamp": "2023-05-24T23:29:00+00:00",
+   "same_instant": true,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "true_update",
+   "reason": "the kid was 13 and is now 14: the newer age is current",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/dad224aa.db"
+   ]
+  }
+ ]
+}

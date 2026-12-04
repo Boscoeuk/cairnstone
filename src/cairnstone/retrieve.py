@@ -571,7 +571,12 @@ def select_facts(conn, brain_id, question, budget_tokens):
     scored.sort(key=lambda t: (-t[0], t[1]["id"]))
 
     # Near-duplicate collapse within each page: greedily group facts whose content
-    # tokens overlap heavily, keep one per group.
+    # tokens overlap heavily, keep one per group. Phase 20 kept this at PAGE
+    # scope on purpose: entity-scoped collapse (tried first) merged near-
+    # duplicates across misc/user, people/user and decisions/user and lost 34
+    # facts from the 74-brief check against the shipped code, because a page
+    # boundary is also a topical boundary — two similar sentences on different
+    # pages are usually two claims, not one restated claim.
     by_page = {}
     for score, f in scored:
         by_page.setdefault(f["page_id"], []).append((score, f))
@@ -580,6 +585,14 @@ def select_facts(conn, brain_id, question, budget_tokens):
     # final chronological ordering.
     stamps = _capture_stamps(conn)
     winners = []
+    # Phase 20: a disagreeing near-duplicate cluster's losers are carried as
+    # COMPANIONS of the winner rather than as separate budgeted records. They
+    # stay in `selected` (so the brief's "Earlier: ..." note can name both
+    # sides) but do not consume budget, because the note already carries their
+    # text — charging for both a record and the note made a flagged date pair
+    # displace unrelated facts from a full brief (measured: 4 records lost over
+    # the 74-brief check before this change, 0 after).
+    companions = {}
     for page_id in sorted(by_page):
         items = by_page[page_id]
         used = [False] * len(items)
@@ -613,14 +626,16 @@ def select_facts(conn, brain_id, question, budget_tokens):
                     t[1]["id"]))
                 # Phase 15 (N3): a flagged (unresolved) contradiction must not
                 # be hidden more thoroughly than a superseded fact. The loser
-                # stays in the brief, right after the winner, so the reader
-                # sees both sides; build_brief renders the pair with an
-                # "Earlier: ... (contradicts ...)" marker.
+                # stays in the brief so the reader sees both sides; build_brief
+                # renders the pair with an "Earlier: ... (contradicts ...)"
+                # marker. Phase 20: the loser is carried as a companion of the
+                # winner (see `companions` above) so the pair is paid for once.
                 losers = [t for t in cluster if t[1]["id"] != winner[1]["id"]]
                 losers.sort(key=lambda t: (stamps.get(t[1]["capture_id"], ""),
                                            t[1]["capture_id"], t[1]["id"]))
                 winners.append(winner)
-                winners.extend(losers)
+                companions.setdefault(winner[1]["id"], []).extend(
+                    f for _s, f in losers)
             else:
                 winner = sorted(cluster, key=_keep)[0]
                 winners.append(winner)
@@ -632,7 +647,16 @@ def select_facts(conn, brain_id, question, budget_tokens):
     per_page = {}
     stamps = _capture_stamps(conn)
     est = _token_estimate("### Records\n")
+    # Phase 20: the older side of a flagged contradiction is never a budgeted
+    # record, even when its own score earned it a place in `winners`. It is
+    # appended below as a free companion and rendered inside the "Earlier: ..."
+    # note, so charging it as a record as well both duplicated it and let it
+    # displace an unrelated fact (measured: one record lost on 07741c45 before
+    # this change, 0 after).
+    free_ids = _older_sides(conn, [f for _s, f in winners])
     for score, f in winners:
+        if f["id"] in free_ids:
+            continue
         page = pages.get(f["page_id"])
         named = bool(page and set(_content_tokens(page["title"])) & q_tokens)
         if not named and per_page.get(f["page_id"], 0) >= 3:
@@ -647,6 +671,32 @@ def select_facts(conn, brain_id, question, budget_tokens):
         selected.append(f)
         est += cost
         per_page[f["page_id"]] = per_page.get(f["page_id"], 0) + 1
+
+    # Phase 20: attach the older side of any flagged contradiction whose NEWER
+    # side this brief already carries (cluster losers, and pairs the pass flagged
+    # across pages), plus the older side of every dated-occurrence flag. They are
+    # free — appended after packing, so they can neither consume budget nor a
+    # diversity slot — and build_brief renders them inside the "Earlier: ..."
+    # note, or as a normal record when no note names them. Either way the fix
+    # adds information and never displaces a fact.
+    by_id = {f["id"]: f for _s, f in winners}
+    seen = {f["id"] for f in selected}
+
+    def _add_companion(fact):
+        if fact["id"] in seen:
+            return
+        fact = dict(fact)
+        fact["companion"] = True
+        seen.add(fact["id"])
+        selected.append(fact)
+
+    for winner_id, losers in companions.items():
+        if winner_id in seen:
+            for loser in losers:
+                _add_companion(loser)
+    for fid in sorted(_older_sides(conn, selected)):
+        if fid in by_id:
+            _add_companion(by_id[fid])
 
     # Chronological order: capture timestamp, then capture id, then span.
     selected.sort(key=lambda f: (stamps.get(f["capture_id"], ""), f["capture_id"],
@@ -664,10 +714,10 @@ def _capture_stamps(conn):
             conn.execute("SELECT id, captured_at FROM captures")}
 
 
-def _contradiction_notes(selected, stamps):
+def _contradiction_notes(selected, stamps, entities=None):
     """Brief lines marking live contradictions among selected facts (N3).
 
-    One line per disagreeing pair of ACTIVE facts on the same page: either
+    One line per disagreeing pair of ACTIVE facts on the same entity: either
     "Earlier: <older fact> (contradicts <newer fact>)" when the capture stamps
     can be ordered, or "Unresolved: <a fact> (contradicts <b fact>, capture
     times not comparable)" when they cannot. Deterministic and derived only from
@@ -680,6 +730,11 @@ def _contradiction_notes(selected, stamps):
     where either side is superseded are resolved, not live, and are skipped;
     so are event-versus-state pairs (an older marriage event is history, not a
     contradiction of a later "is single").
+
+    Phase 20: pairs are grouped by the ENTITY their pages name (`entities` maps
+    page id to entity), matching P6's comparison scope (phase 18, A4), instead
+    of by page id — a contradiction split across misc/user and people/user is
+    still one contradiction.
     """
     from .compile import _fact_slots, _is_event_fact  # deferred: circular import
 
@@ -695,12 +750,18 @@ def _contradiction_notes(selected, stamps):
                    for key, values in a_slots.items())
 
     active = [f for f in selected if f["status"] == "active"]
+
+    def _entity_of(f):
+        if entities is None:
+            return f["page_id"]
+        return entities.get(f["page_id"], f["page_id"])
+
     entries = []
     seen = set()
     for i, a in enumerate(active):
         a_slots = _slot_map(a)
         for b in active[i + 1:]:
-            if a["page_id"] != b["page_id"]:
+            if _entity_of(a) != _entity_of(b):
                 continue
             # An event and a state are not a contradiction (N11/N8).
             if _is_event_fact(a["text"]) != _is_event_fact(b["text"]):
@@ -727,6 +788,40 @@ def _contradiction_notes(selected, stamps):
     return [e[3] for e in entries]
 
 
+def _is_companion(f):
+    """True when a selected fact is the older side of a flagged contradiction.
+
+    Companions are plain dicts (phase 20); ordinary selected facts are sqlite
+    rows, which have no `.get`.
+    """
+    return bool(f["companion"]) if isinstance(f, dict) else False
+
+
+def _older_sides(conn, selected):
+    """Ids of facts the pass flagged as the OLDER side of a contradiction whose
+    NEWER side is in `selected` (phase 20), read from the pass's own
+    `fact.contradiction_flagged` events — never re-derived from the rule.
+
+    These are attached to the brief as free companions: the "Earlier: ..." note
+    names both sides, so charging the older fact as a record as well would let
+    the pair displace an unrelated fact from a full brief.
+    """
+    ids = {f["id"] for f in selected}
+    out = set()
+    if not ids:
+        return out
+    for r in conn.execute(
+            "SELECT subject_id, payload_json FROM change_events"
+            " WHERE kind = 'fact.contradiction_flagged'"):
+        try:
+            payload = json.loads(r["payload_json"])
+        except (TypeError, ValueError):
+            continue
+        if payload.get("contradicts") in ids:
+            out.add(r["subject_id"])
+    return out
+
+
 def build_brief(conn, brain_id, question, budget_tokens=4000, category=None):
     """Assemble the brief. Returns (stable_text, question_text, selected_facts).
 
@@ -747,6 +842,8 @@ def build_brief(conn, brain_id, question, budget_tokens=4000, category=None):
     plain dicts ({id, text, quote, status, capture_id, page_id}).
     """
     pages = _page_texts(conn, brain_id)
+    from .compile import _page_entity  # deferred: circular import
+    entities = {p["id"]: _page_entity(p["path"]) for p in pages}
     # Phase 16: the time rule is constant and question-independent, so it belongs
     # in the prefix-stable system message (P9) rather than the volatile block — it
     # then costs nothing against the fact budget and stays cacheable.
@@ -760,14 +857,22 @@ def build_brief(conn, brain_id, question, budget_tokens=4000, category=None):
     selected = select_facts(conn, brain_id, question, budget_tokens)
     if selected:
         stamps = _capture_stamps(conn)
+        # Phase 20: build the contradiction notes first. A companion fact (the
+        # older side of a flagged contradiction) is rendered inside its note
+        # rather than as a second record, so the pair is paid for once and the
+        # reader still sees both sides; a companion with no note falls back to a
+        # normal record, so no selected fact is ever dropped from the brief.
+        notes = _contradiction_notes(selected, stamps, entities)
         lines = ["### Records"]
         for f in selected:
+            if _is_companion(f) and any(f["text"] in n for n in notes):
+                continue
             lines.append("- %s %s" % (f["text"],
                                       _dated_citation(f, stamps.get(f["capture_id"]))))
-        # Phase 15 (N3): when two selected records on the same page disagree
-        # on a slot value, say so in the brief text — the flag must be visible
-        # to a reader of the brief, not only in the change_events log.
-        lines.extend(_contradiction_notes(selected, stamps))
+        # Phase 15 (N3): when two selected records disagree on a slot value,
+        # say so in the brief text — the flag must be visible to a reader of
+        # the brief, not only in the change_events log.
+        lines.extend(notes)
         if _looks_multi_hop(question):
             # Phase 6: quotes carry the surrounding detail the compiled claim
             # abstracts away; multi-hop questions need it to combine facts.

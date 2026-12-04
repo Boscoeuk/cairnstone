@@ -114,9 +114,14 @@ What it gives you that those do not:
    numeric/date key, which carries the verb and object, and relationship status; those keys are
    heuristics, not proofs. A disagreement on a `cat:qty:` slot — a count, a duration, a frequency — is
    flagged instead, because the text does not always name what is being measured and a wrong retirement
-   would delete a true fact. The numeric slot can still retire a measurement when its verb-object key
-   matches: 3 of the 9 retirements the fixed code makes on the 101-database audit corpus are quantities
-   (policy P6 in `docs/compile-policies.md`, measurement in `reports/phase19-report.md`). That pass is
+   would delete a true fact. A disagreement about a calendar date on the numeric/date slot is flagged
+   too (phase 20): two facts pinned to different years may be two occurrences, a rescheduled plan, a
+   different measurement window or a dataset restatement, and the pass cannot tell which, so it keeps
+   both and the brief names the newer date. The numeric slot can still retire a measurement when its
+   verb-object key matches and no year is involved: 3 of the 9 pre-phase-20 retirements on the
+   101-database audit corpus were quantities, and after the date guard 3 retirements remain, all
+   labelled non-destructive (policy P6 in `docs/compile-policies.md`, measurements in
+   `reports/phase19-report.md` and `reports/phase20-report.md`). That pass is
    hygiene, not an accuracy claim: at n=74 knowledge-update questions it moved accuracy by one question
    in each direction (1 gained, 2 lost, p=1.0), measured on the code before the quantity fix (see
    `reports/ku-paired-74q-result.md`).

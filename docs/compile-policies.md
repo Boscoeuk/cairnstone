@@ -74,7 +74,7 @@ count the attribute is the object noun ("3 recipes"). For a duration or a freque
 "wakes the user up at 4:30 AM every day" and "swims 1-2 times a week" both key
 `cat:qty:user:user:per_week`, and they measure different things. Retiring on such a key can delete a
 true fact, so a quantity disagreement is **flagged** for review and neither fact is retired; both stay
-active, and where both are selected on one page the brief carries the "Earlier: … (contradicts …)" note
+active, and where both are selected on one entity the brief carries the "Earlier: … (contradicts …)" note
 naming the newer value. Measured with `eval/qty_pair_audit.py` over 101 databases (the 27 real brains
 plus the 74 phase-18 brains): the pre-phase-19 rule retired 12 pairs, 3 of them different attributes
 (the two wake-vs-swim pairs and sneakers-vs-running); the fixed rule retires none of those 3 and 2 of
@@ -84,10 +84,54 @@ Cost: zero measured accuracy (phase 18 found retirement gained 1 and lost 2, and
 and +200 tokens across 74 briefs.
 
 The guarantee is `cat:qty:`-only. The phase-15 numeric slot (`_split_subject_slot`) still retires when
-its verb-object key matches, and 3 of the 9 retirements the fixed code makes on the 101-database corpus
-are quantity measurements (Fitbit tenure, MCU films, to-watch list). Those keys are single-valued by
-rule, not provably: the numeric and date keys are heuristics. Relationship status is the one categorical
-slot that still retires; location and occupation are advisory and flag.
+its verb-object key matches. At the phase-19 code (before the phase-20 date guard) 3 of the 9
+retirements on the 101-database corpus were quantity measurements (Fitbit tenure, MCU films, to-watch
+list); with the phase-20 guard in place 3 retirements remain in total, 2 of them quantities (Fitbit
+tenure, to-watch list), because the MCU pair is a dated disagreement and is now flagged. Those keys are
+single-valued by rule, not provably: the numeric and date keys are heuristics. Relationship status is the
+one categorical slot that still retires; location and occupation are advisory and flag.
+
+**A dated occurrence is flagged, never retired (phase 20).** A disagreement about a calendar DATE on the
+numeric/date slot is not one attribute changing. Two facts pinned to different dates may be two separate
+occurrences ("went to Walmart on 2023-06-03" / "... on 2023-07-08"), a rescheduled plan, a different
+measurement window ("4 MCU films in the 3 months before 2023-05-20" / "5 ... before 2023-05-29") or a
+dataset restatement of one claim; the pass cannot tell which, so it **flags** the pair and retires
+neither. Both facts stay active and the brief carries the "Earlier: … (contradicts …)" note naming the
+newer date, so the current value stays visible without deleting the older occurrence. The flag event
+carries `"reason": "date_occurrence"` so retrieval can distinguish it from an advisory-slot flag.
+
+The branch requires a four-digit YEAR in both slot values and both facts to read as occurrences (an N11
+event marker, or a year in the text). A bare number ("32 years old"), a duration ("6 months") and an
+undated month ("in March" / "in April") carry no year, stay single-valued by rule and still retire —
+`test_contradiction_superseded` pins the undated-month case. N11 (event history is not retracted by a
+later state) runs before this branch and is unchanged. Known false-positive class, accepted and
+disclosed: a quantity restated alongside a year ("2,000 followers in 2023" / "2,500 ... in 2023") is
+flagged rather than retired; the flag costs resolution, never a fact.
+
+Measured with `eval/date_pair_audit.py` over the same 101 databases, every one of the 66 candidate
+pairs hand-labelled against the corpus (`reports/phase20-report.md`; labels keyed by digest, so a
+re-run reports an unlabelled pair instead of skipping it). The pre-fix rule (mutant,
+`_EVENT_VS_EVENT_DATE_GUARD = False`) retires 9, reproduces the phase-19 enumeration exactly, and 3 of
+those retirements are possibly destructive (precision 0.667, n=9; recall 1.000, n=6 labelled
+resolvable). The fixed rule retires 3, all labelled non-destructive (Fitbit tenure, to-watch count, age
+resolved newest-first: precision 1.000, n=3; destructive retirements 0), and flags the other 6 — 3
+ambiguous, 1 restatement and 2 resolvable-but-indistinguishable (MCU measurement window, one donation
+date). Recall 0.500 on that nine-pair decision surface is the price of safety: 3 resolvable pairs are
+left unresolved because the evidence cannot separate them, and none of them loses a fact. Over the
+whole labelled corpus (n=66) precision stays 1.000 (n=3) and recall falls from 0.353 (n=17) to 0.176
+(n=17) — the other 57 pairs were already flagged before this phase (they share one capture timestamp,
+so the equal-instant rule applied), and 11 of them are resolvable restatements or updates that the pass
+also leaves flagged. Flagging a resolvable pair costs resolution, never a fact.
+
+Brief-level cost over the 74 knowledge-update briefs, measured under both rules with the same retrieval
+code (`eval/date_brief_check.py`): 0 regressions (every fact text the pre-fix-rule brief carried is
+still carried), +177 tokens in total, +4 selected facts and 3 new "Earlier:" notes. Against the brief
+the shipped phase-19 code actually produced (`eval/results/date-brief-arm-head.json`, dumped by
+`eval/date_brief_arm.py` in a pre-phase-20 checkout) the fixed code loses 6 record texts across the 74
+briefs; that delta comes from the retrieval-side changes this phase made (entity-scoped notes and
+charging a flagged pair once), not from the date guard, and the six are listed in the phase-20 report.
+A flagged pair's older fact is charged no budget — it is rendered inside the note, not as a second
+record — because paying for both displaced unrelated facts from a full brief.
 
 ## P7 — Dedupe by evidence, not by wording
 
