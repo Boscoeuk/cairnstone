@@ -89,7 +89,25 @@ systematic loss. At n=40, ±2 rows is noise.
 Measured before phase 15: `reports/longmemeval-result.md` caveat 1 says the run started before
 `9e8191f`. It was therefore re-run at `fe71ff1` with the same command and seed. See the section below.
 
-_Re-run in progress at the time of this commit; result to follow in a later commit._
+Re-run at `fe71ff1` completed 2026-11-08 02:09Z (started 21:43Z on 2026-11-07); the write-up was
+delayed by the reviewing session failing on an expired cloud credential, not by the run. Result JSON:
+`<run-dir>/eval/results/longmemeval-s-600-20q-20261108-020948Z.json`.
+
+- Same command, split `s`, 20 questions, budget 600, seed `20261106`; question ids identical to
+  `cf34732`. Answerer `glm-5.3-flash` (unchanged). Judge: the same `:8889` route and weights, but on a
+  newer serving recipe (Mia `31457d0`, deployed 2026-11-07 21:39Z, vs `c7f2b85` at `cf34732`). That is
+  a judge-runtime change, disclosed here; no judge-ambiguous verdicts in either run.
+- cairnstone **14/20 = 0.70** (was 13/20 = 0.65). Per row: 2 gained, 1 lost, exact McNemar
+  **p = 1.0**. Gains: `0f05491a` (knowledge-update), `gpt4_68e94287` (temporal-reasoning); loss:
+  `8a2466db` (single-session-preference). Noise at n=20.
+- keyword 12/20 = 0.60 and full context 0.40, both unchanged. cairnstone vs keyword at this HEAD:
+  5 cairnstone-only, 3 keyword-only, p = 0.73: still level, not a win.
+- Mean brief 2,608 tokens (was 2,611); mean prompt 2,745 vs keyword's 8,097 (34%); median latency
+  12.9 s (was 12.6 s).
+
+Verdict: the `cf34732` LongMemEval S claim ("level with keyword at about a third of its tokens")
+holds at `fe71ff1`. Reported row-level change is noise and the judge runtime moved, so the README's
+13/20 figure stays as the committed baseline; this re-run supports it rather than replacing it.
 
 ## README
 
