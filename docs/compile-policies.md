@@ -67,6 +67,21 @@ third lost supersession is **same-page** and was not a page-scope loss at all: i
 `projects/cairnstone` "first CI run failed" fact against the same sentence restamped "as of
 2026-11-06", which the F3a provenance-stamp rule (see P7) correctly treats as one claim.
 
+**Quantity measurements are flagged, never retired (phase 19).** A quantity slot
+(`cat:qty:<subject>:<attribute>:<unit>`) records a measurement — a count, a duration, a frequency. For a
+count the attribute is the object noun ("3 recipes"). For a duration or a frequency the key shape is
+`cat:qty:<subject>:<subject>:<unit>`, because the text does not always name what is being measured:
+"wakes the user up at 4:30 AM every day" and "swims 1-2 times a week" both key
+`cat:qty:user:user:per_week`, and they measure different things. Retiring on such a key can delete a
+true fact, so a quantity disagreement is **flagged** for review and neither fact is retired; both stay
+active, and where both are selected on one page the brief carries the "Earlier: … (contradicts …)" note
+naming the newer value. Measured with `eval/qty_pair_audit.py` over 101 databases (the 27 real brains
+plus the 74 phase-18 brains): the pre-phase-19 rule retired 12 pairs, 3 of them different attributes
+(the two wake-vs-swim pairs and sneakers-vs-running); the fixed rule retires none of them and every
+true update keeps both facts live. Cost: zero measured accuracy (phase 18 found retirement gained 1 and
+lost 2, and the gain was dedupe) and +200 tokens across 74 briefs. Single-valued attributes (age,
+location, occupation, relationship status, dates) still retire under P6.
+
 ## P7 — Dedupe by evidence, not by wording
 
 Two facts are duplicates when they assert the same claim about the same entity, even if phrased

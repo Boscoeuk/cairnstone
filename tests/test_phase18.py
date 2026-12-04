@@ -3,9 +3,11 @@ update pairs from the real corpus, each failing before the fix and passing
 after, plus the negatives that must stay active.
 
 Each pair test builds a brain with the two corpus facts at their real pages,
-runs the consolidation pass, and asserts the older fact was superseded. The
-mutant proofs (disabling the qty slot, restoring page scope, dropping the
-verb groups) are run out of band and recorded in reports/phase18-report.md.
+runs the consolidation pass, and asserts the pair was DETECTED — since phase 19
+a quantity disagreement is flagged, not superseded, so both facts stay active
+and the brief's note names the newer value. The mutant proofs (disabling the qty
+slot, restoring page scope, dropping the verb groups) are run out of band and
+recorded in reports/phase18-report.md and reports/phase19-report.md.
 """
 
 import os
@@ -76,7 +78,7 @@ def _pair(db, older, newer):
 # Real corpus texts (fact ids from the ku-db sidecars): Emma 45dc21b6,
 # H&M 4b24c848, Yoga 945e3d21, Luna e61a7584, Dr Smith 2698e78f_abs.
 
-def test_b3_emma_number_word_count_supersedes(db):
+def test_b3_emma_number_word_count_flagged(db):
     """Emma (45dc21b6): "two of Emma's recipes" -> "3 of Emma's recipes".
     Requires A1 (count slot) and A2 (number-word normalisation)."""
     f1, f2 = _pair(db,
@@ -86,12 +88,15 @@ def test_b3_emma_number_word_count_supersedes(db):
                    ("people/emma",
                     "The user has tried 3 of Emma's recipes"))
     result = consolidate(db[0], db[1])
-    assert _row(db[0], f1)["status"] == "superseded"
+    # Phase 19: a quantity disagreement is flagged, never retired — both facts
+    # stay live, so a true fact can never be deleted by a quantity slot.
+    assert _row(db[0], f1)["status"] == "active"
     assert _row(db[0], f2)["status"] == "active"
-    assert result["superseded"] == 1, result
+    assert result["superseded"] == 0, result
+    assert result["flagged"] == 1, result
 
 
-def test_b3_hm_possession_paraphrase_across_pages_supersedes(db):
+def test_b3_hm_possession_paraphrase_across_pages_flagged(db):
     """H&M (4b24c848): "bought three tops" (people/user) -> "already owns five
     tops" (misc/user). Requires A3 (possession verb group) and A4 (entity
     scope) together."""
@@ -101,12 +106,15 @@ def test_b3_hm_possession_paraphrase_across_pages_supersedes(db):
                     "User already owns five tops from H&M and is thinking of "
                     "getting a few more"))
     result = consolidate(db[0], db[1])
-    assert _row(db[0], f1)["status"] == "superseded"
+    # Phase 19: a quantity disagreement is flagged, never retired — both facts
+    # stay live, so a true fact can never be deleted by a quantity slot.
+    assert _row(db[0], f1)["status"] == "active"
     assert _row(db[0], f2)["status"] == "active"
-    assert result["superseded"] == 1, result
+    assert result["superseded"] == 0, result
+    assert result["flagged"] == 1, result
 
 
-def test_b3_yoga_frequency_across_pages_supersedes(db):
+def test_b3_yoga_frequency_across_pages_flagged(db):
     """Yoga (945e3d21): "does yoga twice a week" (misc/user) -> "attends yoga
     classes three times a week" (people/user). Requires A1 (frequency slot)
     and A4 (entity scope)."""
@@ -116,12 +124,15 @@ def test_b3_yoga_frequency_across_pages_supersedes(db):
                     "The user attends yoga classes three times a week, which "
                     "helps them stay focused"))
     result = consolidate(db[0], db[1])
-    assert _row(db[0], f1)["status"] == "superseded"
+    # Phase 19: a quantity disagreement is flagged, never retired — both facts
+    # stay live, so a true fact can never be deleted by a quantity slot.
+    assert _row(db[0], f1)["status"] == "active"
     assert _row(db[0], f2)["status"] == "active"
-    assert result["superseded"] == 1, result
+    assert result["superseded"] == 0, result
+    assert result["flagged"] == 1, result
 
 
-def test_b3_luna_duration_supersedes(db):
+def test_b3_luna_duration_flagged(db):
     """Luna (e61a7584): "with her owner for about 6 months" -> "has had Luna
     for about 9 months". Requires A1 (duration slot in days) and A3 (the
     possession group recognises has/had as verbs)."""
@@ -133,12 +144,15 @@ def test_b3_luna_duration_supersedes(db):
                     "The user has had Luna for about 9 months as of "
                     "2023-11-30"))
     result = consolidate(db[0], db[1])
-    assert _row(db[0], f1)["status"] == "superseded"
+    # Phase 19: a quantity disagreement is flagged, never retired — both facts
+    # stay live, so a true fact can never be deleted by a quantity slot.
+    assert _row(db[0], f1)["status"] == "active"
     assert _row(db[0], f2)["status"] == "active"
-    assert result["superseded"] == 1, result
+    assert result["superseded"] == 0, result
+    assert result["flagged"] == 1, result
 
 
-def test_b3_dr_smith_frequency_supersedes(db):
+def test_b3_dr_smith_frequency_flagged(db):
     """Dr Smith (2698e78f_abs): "therapy session with Dr. Smith every two
     weeks" -> "sees Dr. Smith every week". Requires A1 (every-N frequency
     normalised to a per-week rate)."""
@@ -149,9 +163,12 @@ def test_b3_dr_smith_frequency_supersedes(db):
                    ("people/dr-smith",
                     "The user sees Dr. Smith every week"))
     result = consolidate(db[0], db[1])
-    assert _row(db[0], f1)["status"] == "superseded"
+    # Phase 19: a quantity disagreement is flagged, never retired — both facts
+    # stay live, so a true fact can never be deleted by a quantity slot.
+    assert _row(db[0], f1)["status"] == "active"
     assert _row(db[0], f2)["status"] == "active"
-    assert result["superseded"] == 1, result
+    assert result["superseded"] == 0, result
+    assert result["flagged"] == 1, result
 
 
 # -------------------------------------------------------------- negatives

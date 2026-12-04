@@ -768,12 +768,12 @@ def _resolve_slot(conn, entries, key, superseded_ids, commit=True):
       every disagreeing pair is flagged and nothing is superseded;
     - the older claim is an event fact and the newest is a state fact (N11):
       an event is history, so it stays active with no flag — EXCEPT on a
-      quantity slot (`cat:qty:`): a quantity is a measurement that changes
-      over time, and a possession event ("bought three tops") and a
-      possession state ("owns five tops") are two readings of one
-      measurement, so the older reading is superseded (phase 18 A3);
-    - the slot is advisory (location, occupation): both stay active and the
-      pair is flagged (D5b).
+      quantity slot (`cat:qty:`): a possession event ("bought three tops") and
+      a possession state ("owns five tops") are two readings of one
+      measurement, so the pair is flagged (phase 18 A3; phase 19 made the slot
+      advisory, so neither reading is retired);
+    - the slot is advisory (quantity, location, occupation): both stay active
+      and the pair is flagged (D5b, phase 19).
     """
     superseded = flagged = 0
 
@@ -952,8 +952,19 @@ def _is_role_noun(word):
     """True when the word is a known occupation/role noun (phase 15, N4)."""
     return word.lower() in _ROLE_NOUNS
 
-_ADVISORY_SLOTS = frozenset(slot for slot, _rx, advisory in _CATEGORY_SLOTS
-                            if advisory)
+_ADVISORY_SLOTS = frozenset(
+    {"qty"} | {slot for slot, _rx, advisory in _CATEGORY_SLOTS if advisory})
+
+# Phase 19: `cat:qty:` slots are advisory too, so a quantity collision can never
+# retire a fact. The reason is structural, not a tuning choice: for a measurement
+# the attribute is the thing being measured, and the text does not always name it
+# ("wakes the user up at 4:30 AM every day" vs "swims 1-2 times a week" both key
+# `cat:qty:user:user:per_week`). A wrong retirement deletes a true fact — the one
+# promise this product cannot break — while the measured accuracy benefit of
+# retiring quantities is zero (phase 18: 1 gained, 2 lost, and the gain was
+# dedupe). Flagging keeps both facts active and the brief's "Earlier: ...
+# (contradicts ...)" note names the newer value, which is the configuration that
+# scored higher (reports/ku-paired-74q-result.md).
 
 # Phase 15 (N4): a location value ends at a preposition or comma — "in Lisbon
 # with her husband" and "in Lisbon" are the same city.
@@ -1756,6 +1767,9 @@ def _quantity_slots(text):
     neither do hyphen-attached compounds ("12-week"), percents, money, clock
     times or bare years. Number and frequency words are normalised on the
     key path only (A2): the stored fact text is never rewritten.
+
+    Phase 19: the slot is advisory. It is used to FLAG a disagreement between
+    two live facts, never to retire one — see _ADVISORY_SLOTS.
     """
     norm = _strip_bare_as_of_tail(_norm(text))
     if any(_is_identifier_digit(norm, m) for m in _QTY_NUM_RE.finditer(norm)

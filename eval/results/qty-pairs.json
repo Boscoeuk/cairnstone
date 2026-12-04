@@ -1,0 +1,261 @@
+{
+ "mode": "fixed",
+ "databases": 101,
+ "records": 15,
+ "distinct_pairs": 14,
+ "pairs": [
+  {
+   "sig": "b22e5f924e20",
+   "key": "cat:qty:daysculpting:minute:count",
+   "entity": "daysculpting",
+   "older": "The DaySculpting Morning Lift Process takes 15 minutes and includes a morning email, SMS text, inspiring video, Future Forward Tuning IN, and a 3 step Success Step Declaration Process",
+   "newer": "The DaySculpting Mid-Day Reconnect Process takes 5 minutes and involves a 5-minute Tuning In Re-Connection that resets the brain and replenishes energy",
+   "older_stamp": "2023-11-30T04:45:00+00:00",
+   "newer_stamp": "2023-11-30T04:45:00+00:00",
+   "same_instant": true,
+   "label": "distinct_attribute",
+   "reason": "two different DaySculpting processes, each with its own duration",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/07741c44.db"
+   ]
+  },
+  {
+   "sig": "f18e3a06ef0e",
+   "key": "cat:qty:user:coupon:count",
+   "entity": "user",
+   "older": "The user has 2 coupons for $1 off Tide each remaining as of 2023-05-29",
+   "newer": "The user has 1 coupon for 50 cents off Bounty remaining as of 2023-05-29",
+   "older_stamp": "2023-05-29T04:05:00+00:00",
+   "newer_stamp": "2023-05-29T04:05:00+00:00",
+   "same_instant": true,
+   "label": "distinct_attribute",
+   "reason": "coupons for different products (Tide vs Bounty); the brand is the attribute",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/lme-db/311778f1.db"
+   ]
+  },
+  {
+   "sig": "2490ff71ba2e",
+   "key": "cat:qty:user:remaining:count",
+   "entity": "coupons",
+   "older": "The user has 2 remaining coupons for $1 off Tide",
+   "newer": "The user has 1 remaining coupon for 50 cents off Bounty",
+   "older_stamp": "2023-05-29T04:05:00+00:00",
+   "newer_stamp": "2023-05-29T04:05:00+00:00",
+   "same_instant": true,
+   "label": "distinct_attribute",
+   "reason": "same Tide/Bounty coupon pair, second phrasing",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/lme-db/311778f1.db"
+   ]
+  },
+  {
+   "sig": "5b07ab6061fb",
+   "key": "cat:qty:user:user:per_week",
+   "entity": "user",
+   "older": "Luna the cat has been waking the user up at 4:30 AM every day by pouncing on their chest",
+   "newer": "User swims laps at their local pool 1-2 times a week as of 2023-03-14",
+   "older_stamp": "2023-03-14T10:22:00+00:00",
+   "newer_stamp": "2023-03-14T20:59:00+00:00",
+   "same_instant": false,
+   "label": "distinct_attribute",
+   "reason": "Luna waking the user at 4:30 vs the user swimming; different activities",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/lme-db/f0853d11.db"
+   ]
+  },
+  {
+   "sig": "bbce7382718c",
+   "key": "cat:qty:user:user:per_week",
+   "entity": "user",
+   "older": "User wakes up at 6:30 AM every day, even on weekends",
+   "newer": "User swims laps at their local pool 1-2 times a week as of 2023-03-14",
+   "older_stamp": "2023-03-14T10:22:00+00:00",
+   "newer_stamp": "2023-03-14T20:59:00+00:00",
+   "same_instant": false,
+   "label": "distinct_attribute",
+   "reason": "user waking at 6:30 vs swimming; different activities",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/lme-db/f0853d11.db"
+   ]
+  },
+  {
+   "sig": "63e9432fd35e",
+   "key": "cat:qty:user:user:per_week",
+   "entity": "user",
+   "older": "The user wears their black Adidas sneakers almost every day since getting them and finds them comfortable and versatile, wearing them for casual outings, gym workouts, and lounging",
+   "newer": "The user runs 3 times a week, with one longer run on the weekends and two shorter runs during the week",
+   "older_stamp": "2023-07-02T11:39:00+00:00",
+   "newer_stamp": "2023-07-30T18:30:00+00:00",
+   "same_instant": false,
+   "label": "distinct_attribute",
+   "reason": "sneakers worn almost daily vs running 3x/week; different activities",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/e66b632c.db"
+   ]
+  },
+  {
+   "sig": "47a9f1059b5e",
+   "key": "cat:qty:fitbit:fitbit:day",
+   "entity": "user",
+   "older": "The user has been using a Fitbit Charge 3 for 6 months as of 2023-06-18",
+   "newer": "The user has been using a Fitbit Charge 3 for 9 months as of 2023-09-02",
+   "older_stamp": "2023-06-18T00:59:00+00:00",
+   "newer_stamp": "2023-09-02T01:13:00+00:00",
+   "same_instant": false,
+   "label": "true_update",
+   "reason": "Fitbit Charge 3 tenure 6 -> 9 months",
+   "outcomes": {
+    "retire": 1
+   },
+   "dbs": [
+    "eval/results/lme-db/08e075c7.db"
+   ]
+  },
+  {
+   "sig": "14bd91cdf495",
+   "key": "cat:qty:luna:luna:day",
+   "entity": "luna",
+   "older": "Luna has been with her owner for about 6 months as of 2023-08-11",
+   "newer": "The user has had Luna for about 9 months as of 2023-11-30",
+   "older_stamp": "2023-08-11T16:53:00+00:00",
+   "newer_stamp": "2023-11-30T10:31:00+00:00",
+   "same_instant": false,
+   "label": "true_update",
+   "reason": "Luna tenure 6 -> 9 months",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/e61a7584.db"
+   ]
+  },
+  {
+   "sig": "60dcc155252b",
+   "key": "cat:qty:smith:smith:per_week",
+   "entity": "dr smith",
+   "older": "User has a therapy session with Dr. Smith every two weeks",
+   "newer": "The user sees Dr. Smith every week",
+   "older_stamp": "2023-04-03T14:18:00+00:00",
+   "newer_stamp": "2023-11-03T19:56:00+00:00",
+   "same_instant": false,
+   "label": "true_update",
+   "reason": "Dr Smith session cadence every two weeks -> every week",
+   "outcomes": {
+    "flag": 2
+   },
+   "dbs": [
+    "eval/results/ku-db/2698e78f.db",
+    "eval/results/ku-db/2698e78f_abs.db"
+   ]
+  },
+  {
+   "sig": "506562ac2c7a",
+   "key": "cat:qty:user:dozen:count",
+   "entity": "user",
+   "older": "The user has 30 dozen eggs stocked up in the fridge as of 2023-01-11",
+   "newer": "As of 2023-03-15 the user had 20 dozen eggs stocked in the fridge",
+   "older_stamp": "2023-01-11T23:15:00+00:00",
+   "newer_stamp": "2023-03-15T08:18:00+00:00",
+   "same_instant": false,
+   "label": "true_update",
+   "reason": "egg stock 30 -> 20 dozen",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/ed4ddc30.db"
+   ]
+  },
+  {
+   "sig": "a59b374fdfad",
+   "key": "cat:qty:user:mcu:count",
+   "entity": "user",
+   "older": "The user watched 4 MCU films in the 3 months before 2023-05-20 (since 2023-02-20)",
+   "newer": "The user watched 5 MCU films in the 3 months before 2023-05-29",
+   "older_stamp": "2023-05-20T04:54:00+00:00",
+   "newer_stamp": "2023-05-29T02:47:00+00:00",
+   "same_instant": false,
+   "label": "true_update",
+   "reason": "MCU films 4 -> 5 in a rolling 3-month window",
+   "outcomes": {
+    "retire": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/b6019101.db"
+   ]
+  },
+  {
+   "sig": "509c0d436fa3",
+   "key": "cat:qty:user:recipe:count",
+   "entity": "emma",
+   "older": "The user has tried two of Emma's recipes from Emma's channel",
+   "newer": "The user has tried 3 of Emma's recipes",
+   "older_stamp": "2023-05-29T04:51:00+00:00",
+   "newer_stamp": "2023-05-30T06:32:00+00:00",
+   "same_instant": false,
+   "label": "true_update",
+   "reason": "Emma recipes tried 2 -> 3",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/45dc21b6.db"
+   ]
+  },
+  {
+   "sig": "b934a3fd8f2b",
+   "key": "cat:qty:user:top:count",
+   "entity": "user",
+   "older": "The user bought three tops from H&M",
+   "newer": "User already owns five tops from H&M and is thinking of getting a few more",
+   "older_stamp": "2023-08-11T03:18:00+00:00",
+   "newer_stamp": "2023-09-30T06:40:00+00:00",
+   "same_instant": false,
+   "label": "true_update",
+   "reason": "H&M tops bought 3 -> owns 5",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/4b24c848.db"
+   ]
+  },
+  {
+   "sig": "b1dada0eee7f",
+   "key": "cat:qty:yoga:yoga:per_week",
+   "entity": "user",
+   "older": "The user does yoga twice a week",
+   "newer": "The user attends yoga classes three times a week, which helps them stay focused",
+   "older_stamp": "2023-08-11T05:12:00+00:00",
+   "newer_stamp": "2023-11-30T03:29:00+00:00",
+   "same_instant": false,
+   "label": "true_update",
+   "reason": "yoga twice -> three times a week",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/945e3d21.db"
+   ]
+  }
+ ]
+}
