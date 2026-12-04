@@ -643,42 +643,61 @@ def select_facts(conn, brain_id, question, budget_tokens):
 
     # Diversity cap + budget packing, in score order. The "### Records" header is
     # part of the rendered block, so it counts against the budget too.
-    selected = []
-    per_page = {}
     stamps = _capture_stamps(conn)
-    est = _token_estimate("### Records\n")
+
+    def _pack(free_ids):
+        """Greedy pack of `winners` at the per-page diversity cap and the token
+        budget. `free_ids` are the facts not charged as records: the older side
+        of a flagged contradiction whose NEWER side this brief carries, which
+        is rendered inside the "Earlier: ..." note instead."""
+        packed = []
+        per_page = {}
+        est = _token_estimate("### Records\n")
+        for score, f in winners:
+            if f["id"] in free_ids:
+                continue
+            page = pages.get(f["page_id"])
+            named = bool(page and set(_content_tokens(page["title"])) & q_tokens)
+            if not named and per_page.get(f["page_id"], 0) >= 3:
+                continue
+            # Phase 16: the rendered line carries the capture date, so the budget
+            # estimate must include it — otherwise a brief can exceed its budget
+            # by the dates alone.
+            cost = _token_estimate("- %s %s\n" % (
+                f["text"], _dated_citation(f, stamps.get(f["capture_id"]))))
+            if packed and est + cost > budget_tokens:
+                continue
+            packed.append(f)
+            est += cost
+            per_page[f["page_id"]] = per_page.get(f["page_id"], 0) + 1
+        return packed
+
     # Phase 20: the older side of a flagged contradiction is never a budgeted
-    # record, even when its own score earned it a place in `winners`. It is
-    # appended below as a free companion and rendered inside the "Earlier: ..."
-    # note, so charging it as a record as well both duplicated it and let it
-    # displace an unrelated fact (measured: one record lost on 07741c45 before
-    # this change, 0 after).
-    free_ids = _older_sides(conn, [f for _s, f in winners])
-    for score, f in winners:
-        if f["id"] in free_ids:
-            continue
-        page = pages.get(f["page_id"])
-        named = bool(page and set(_content_tokens(page["title"])) & q_tokens)
-        if not named and per_page.get(f["page_id"], 0) >= 3:
-            continue
-        # Phase 16: the rendered line carries the capture date, so the budget
-        # estimate must include it — otherwise a brief can exceed its budget by
-        # the dates alone.
-        cost = _token_estimate("- %s %s\n" % (
-            f["text"], _dated_citation(f, stamps.get(f["capture_id"]))))
-        if selected and est + cost > budget_tokens:
-            continue
-        selected.append(f)
-        est += cost
-        per_page[f["page_id"]] = per_page.get(f["page_id"], 0) + 1
+    # record while its NEWER side reaches the brief. It is appended below as a
+    # free companion rendered inside the "Earlier: ..." note, so charging it as
+    # a record as well both duplicated it and let it displace an unrelated fact
+    # (measured: one record lost on 07741c45 before this change, 0 after).
+    #
+    # Phase 20 rework: "free" must mean "its newer side is actually selected",
+    # not "its newer side is a candidate". Freeing every candidate's older side
+    # silently DROPPED the older fact when the newer side did not fit the budget
+    # or a per-page slot: it was skipped as a record and never re-attached as a
+    # companion (measured: 26 orphaned facts over the 74 briefs, mostly older
+    # location flags, two of them shipped-baseline losses). Pack once, recompute
+    # the free set from what actually landed, then repack. A one-pass variant
+    # that frees only an already-selected newer side was rejected: it caused one
+    # rule-to-rule regression (07741c45 closet).
+    selected = _pack(_older_sides(conn, [f for _s, f in winners]))
+    selected = _pack(_older_sides(conn, selected))
 
     # Phase 20: attach the older side of any flagged contradiction whose NEWER
     # side this brief already carries (cluster losers, and pairs the pass flagged
     # across pages), plus the older side of every dated-occurrence flag. They are
     # free — appended after packing, so they can neither consume budget nor a
     # diversity slot — and build_brief renders them inside the "Earlier: ..."
-    # note, or as a normal record when no note names them. Either way the fix
-    # adds information and never displaces a fact.
+    # note, or as a normal record when no note names them. An older side whose
+    # newer side did NOT reach the brief is not free: it was packed above as an
+    # ordinary record, so a flagged older fact is never dropped from a brief.
     by_id = {f["id"]: f for _s, f in winners}
     seen = {f["id"] for f in selected}
 

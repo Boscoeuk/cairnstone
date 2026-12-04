@@ -18,10 +18,17 @@ by hand against the corpus:
   resolution (age going backwards); newest-first is the only rule available;
 - `ambiguous_reschedule` — the corpus cannot tell a rescheduled occurrence from
   a repeated statement, so neither reading is provably right;
+- `ambiguous_extraction_conflict` — one occurrence (or one attribute) whose two
+  extracted values disagree because extraction resolved the date, or the value,
+  differently from the same utterance or at the same capture time. The corpus
+  cannot tell which extraction is right, so the flag is the right outcome but
+  the pair is not evidence of two distinct events (phase 20 rework: rework
+  review t_f32ae4a4 moved six such pairs here from `distinct_occurrence`);
 - `distinct_occurrence` — two genuinely separate occurrences (or measurement
   windows); retiring the older deletes a true fact.
 
-`destructive` = a `distinct_occurrence` (or `ambiguous_reschedule`) retirement:
+`destructive` = a `distinct_occurrence` retirement (confirmed) or an
+`ambiguous_reschedule` / `ambiguous_extraction_conflict` retirement (possible):
 retiring it is provably, or possibly, wrong.
 
 The consolidation pass then runs on the same copy and each pair's real outcome is
@@ -109,6 +116,11 @@ LABELS = {
     # share one timestamp, or N11/existing equal-instant handling applied), so
     # the guard does not change their outcome. Labelled so the audit covers the
     # whole corpus rather than only the pairs whose outcome moved.
+    # Phase 20 rework (review t_f32ae4a4): six pairs previously labelled
+    # `distinct_occurrence` are ONE occurrence with an inconsistently extracted
+    # date and moved to `ambiguous_extraction_conflict`; the Hill's Science Diet
+    # coupon pair is two coupons held together (distinct, not a true update); the
+    # 13/14-year-old kid pair is an extraction conflict at one capture time.
     # Historical facts that recur once per year are separate occurrences: the
     # same slot key ("won master at augusta national golf club") holds many
     # true values, and retiring one would delete a true fact.
@@ -179,24 +191,30 @@ LABELS = {
                      "Mammoliti presented the speeding-fines motion in "
                      "December 2004 and again in January 2006 (different "
                      "votes and ordinal counts): two motions"),
-    "813d94aa6281": ("distinct_occurrence",
-                     "helpful responses in the freelancers Slack on 2023-08-03 "
-                     "and again on 2023-08-05: two sessions"),
+    "813d94aa6281": ("ambiguous_extraction_conflict",
+                     "helpful responses in the freelancers Slack: the quote is "
+                     "identical and extraction pinned it to 2023-08-03 in one "
+                     "fact and 2023-08-05 in the other, so it is one session "
+                     "with an inconsistent extracted date, not two"),
     "9cebb68e2a53": ("distinct_occurrence",
                      "costume fittings on 2023-04-05 and 2023-04-19: two "
                      "fittings"),
-    "8e0a7ff3a36f": ("distinct_occurrence",
-                     "met Jason at TechConnect on 2023-05-16 and on "
-                     "2023-02-10/11: two meetings"),
-    "ece58a888843": ("distinct_occurrence",
-                     "Emma Taylor book reading on 2023-11-29 and on "
-                     "2023-11-22: two events"),
-    "2036f393d38f": ("distinct_occurrence",
-                     "Effective Communication workshop on 2023-05-13 and "
-                     "2023-05-14: two sessions"),
-    "307d9370e391": ("distinct_occurrence",
-                     "project-management workshop on 2023-05-16 and on "
-                     "2023-05-10: two sessions"),
+    "8e0a7ff3a36f": ("ambiguous_extraction_conflict",
+                     "met Jason at 'the same TechConnect conference': the two "
+                     "quotes name one conference (2023-05-16 / 2023-02-10-11 "
+                     "are the extraction's dates), so one meeting, not two"),
+    "ece58a888843": ("ambiguous_extraction_conflict",
+                     "Emma Taylor book reading: same author, same novel, "
+                     "'just' / 'recently' in the two quotes; extraction gave "
+                     "2023-11-29 and 2023-11-22, so one event"),
+    "2036f393d38f": ("ambiguous_extraction_conflict",
+                     "'last weekend' in both quotes of the Effective "
+                     "Communication workshop; extraction gave 2023-05-13 and "
+                     "2023-05-14, so one session"),
+    "307d9370e391": ("ambiguous_extraction_conflict",
+                     "'that full-day workshop' in both quotes of the "
+                     "project-management workshop; extraction gave 2023-05-16 "
+                     "and 2023-05-10, so one session"),
     "dc920f662a1a": ("distinct_occurrence",
                      "the 2020 and the 1965 Daytona 500 were both postponed "
                      "for rain: two races"),
@@ -219,9 +237,9 @@ LABELS = {
     "4ee85862e217": ("distinct_occurrence",
                      "PulseChain forecasts for 2023-08-31 at 0.5 and "
                      "2023-08-26 at 0.3: two dated predictions"),
-    "df9991e95852": ("distinct_occurrence",
-                     "family dinner on 2023-06-10 and on 2023-06-03: two "
-                     "dinners"),
+    "df9991e95852": ("ambiguous_extraction_conflict",
+                     "'next Saturday' in both quotes of the family dinner; "
+                     "extraction gave 2023-06-10 and 2023-06-03, so one dinner"),
     "10262efec59d": ("distinct_occurrence",
                      "verse-by-verse James study of 1:12-18 and of 1:19-27: "
                      "two passages, two requests"),
@@ -254,15 +272,17 @@ LABELS = {
     "5a654e382cf6": ("restatement",
                      "Ronald McDonald's crew-member job restated with 'since "
                      "February 2019' added: one job"),
-    "7a2258fc82bd": ("true_update",
-                     "$1 off the Hill's Science Diet coupon became $5 off: "
-                     "the newer value is the current coupon (judgement call: "
-                     "could be two coupons)"),
+    "7a2258fc82bd": ("distinct_occurrence",
+                     "two coupons held together, not one coupon changing: the "
+                     "capture says 'I also have a $1 off coupon ... in "
+                     "addition to the $5 off coupon'"),
     "11fce6a5a39c": ("true_update",
                      "Joshua Tree festival lineup grew from two named acts to "
                      "three: the newer line-up is current"),
-    "ee1b244264cd": ("true_update",
-                     "the kid was 13 and is now 14: the newer age is current"),
+    "ee1b244264cd": ("ambiguous_extraction_conflict",
+                     "kid aged 13 vs 14 from two prompts at the SAME capture "
+                     "time: nothing says 'now', so it is either two children "
+                     "or one child with an inconsistent extracted age"),
     "aca2ec8dd5cc": ("dataset_self_contradiction",
                      "'turned 32 on 2023-04-30' and 'turned 32 on "
                      "2023-05-28': the two dates cannot both be the birthday, "
@@ -281,12 +301,12 @@ PHASE_SURFACE = {
 
 # Label classes where retiring the older fact loses nothing that is not still
 # stated (the resolution is safe). Everything else is destructive or possibly
-# destructive: `distinct_occurrence` is confirmed, `ambiguous_reschedule` is
-# possible.
+# destructive: `distinct_occurrence` is confirmed, `ambiguous_reschedule` and
+# `ambiguous_extraction_conflict` are possible.
 RESOLVABLE = {"true_update", "restatement", "dataset_duplicate",
               "dataset_self_contradiction"}
 CONFIRMED_DESTRUCTIVE = {"distinct_occurrence"}
-POSSIBLY_DESTRUCTIVE = {"ambiguous_reschedule"}
+POSSIBLY_DESTRUCTIVE = {"ambiguous_reschedule", "ambiguous_extraction_conflict"}
 
 
 def real_corpus():

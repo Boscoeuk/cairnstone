@@ -63,6 +63,146 @@
  ],
  "pairs": [
   {
+   "sig": "ece58a888843",
+   "key": "user attended book reading event by author emma taylor at local library on",
+   "entity": "user",
+   "older": "The user attended a book reading event by author Emma Taylor at the local library on 2023-11-29",
+   "newer": "User attended a book reading event by author Emma Taylor at the local library on 2023-11-22",
+   "older_stamp": "2023-11-29T21:01:00+00:00",
+   "newer_stamp": "2023-11-29T21:01:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "ambiguous_extraction_conflict",
+   "reason": "Emma Taylor book reading: same author, same novel, 'just' / 'recently' in the two quotes; extraction gave 2023-11-29 and 2023-11-22, so one event",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/603deb26.db"
+   ]
+  },
+  {
+   "sig": "2036f393d38f",
+   "key": "user attended effective communication workshop at convention center on",
+   "entity": "user",
+   "older": "User attended the \"Effective Communication\" workshop at the convention center on 2023-05-13",
+   "newer": "The user attended the Effective Communication workshop at the convention center on 2023-05-14",
+   "older_stamp": "2023-05-18T22:27:00+00:00",
+   "newer_stamp": "2023-05-18T22:27:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "ambiguous_extraction_conflict",
+   "reason": "'last weekend' in both quotes of the Effective Communication workshop; extraction gave 2023-05-13 and 2023-05-14, so one session",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/72e3ee87.db"
+   ]
+  },
+  {
+   "sig": "307d9370e391",
+   "key": "user attended full day workshop on project management on",
+   "entity": "user",
+   "older": "The user attended a full-day workshop on project management on 2023-05-16",
+   "newer": "User attended a full-day workshop on project management on 2023-05-10",
+   "older_stamp": "2023-05-17T16:38:00+00:00",
+   "newer_stamp": "2023-05-17T16:38:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "ambiguous_extraction_conflict",
+   "reason": "'that full-day workshop' in both quotes of the project-management workshop; extraction gave 2023-05-16 and 2023-05-10, so one session",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/cf22b7bf.db"
+   ]
+  },
+  {
+   "sig": "df9991e95852",
+   "key": "user family dinner on",
+   "entity": "user",
+   "older": "The user has a family dinner on 2023-06-10",
+   "newer": "The user has a family dinner on Saturday 2023-06-03",
+   "older_stamp": "2023-06-01T09:48:00+00:00",
+   "newer_stamp": "2023-06-01T09:48:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "ambiguous_extraction_conflict",
+   "reason": "'next Saturday' in both quotes of the family dinner; extraction gave 2023-06-10 and 2023-06-03, so one dinner",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/c4ea545c.db"
+   ]
+  },
+  {
+   "sig": "8e0a7ff3a36f",
+   "key": "user met jason at techconnect conference on",
+   "entity": "jason",
+   "older": "The user met Jason at the TechConnect conference on 2023-05-16",
+   "newer": "The user met Jason at the TechConnect conference on 2023-02-10/11",
+   "older_stamp": "2023-05-23T20:06:00+00:00",
+   "newer_stamp": "2023-05-23T20:06:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "ambiguous_extraction_conflict",
+   "reason": "met Jason at 'the same TechConnect conference': the two quotes name one conference (2023-05-16 / 2023-02-10-11 are the extraction's dates), so one meeting, not two",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/5a4f22c0.db"
+   ]
+  },
+  {
+   "sig": "813d94aa6281",
+   "key": "user received helpful response from member in slack channel freelancer on",
+   "entity": "user",
+   "older": "User received helpful responses from 3 members in the Slack channel for freelancers on 2023-08-03",
+   "newer": "The user received helpful responses from 3 members in the Slack channel for freelancers on 2023-08-05",
+   "older_stamp": "2023-08-05T21:11:00+00:00",
+   "newer_stamp": "2023-08-05T21:11:00+00:00",
+   "same_instant": true,
+   "date_disagreement": true,
+   "quantity_measurement": false,
+   "label": "ambiguous_extraction_conflict",
+   "reason": "helpful responses in the freelancers Slack: the quote is identical and extraction pinned it to 2023-08-03 in one fact and 2023-08-05 in the other, so it is one session with an inconsistent extracted date, not two",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/031748ae.db"
+   ]
+  },
+  {
+   "sig": "ee1b244264cd",
+   "key": "user year old kid",
+   "entity": "user",
+   "older": "The user has a 13-year-old kid",
+   "newer": "The user has a 14-year-old kid",
+   "older_stamp": "2023-05-24T23:29:00+00:00",
+   "newer_stamp": "2023-05-24T23:29:00+00:00",
+   "same_instant": true,
+   "date_disagreement": false,
+   "quantity_measurement": false,
+   "label": "ambiguous_extraction_conflict",
+   "reason": "kid aged 13 vs 14 from two prompts at the SAME capture time: nothing says 'now', so it is either two children or one child with an inconsistent extracted age",
+   "outcomes": {
+    "flag": 1
+   },
+   "dbs": [
+    "eval/results/ku-db/dad224aa.db"
+   ]
+  },
+  {
    "sig": "e0e5b74f6f25",
    "key": "user friend baby shower on",
    "entity": "user",
@@ -943,66 +1083,6 @@
    ]
   },
   {
-   "sig": "ece58a888843",
-   "key": "user attended book reading event by author emma taylor at local library on",
-   "entity": "user",
-   "older": "The user attended a book reading event by author Emma Taylor at the local library on 2023-11-29",
-   "newer": "User attended a book reading event by author Emma Taylor at the local library on 2023-11-22",
-   "older_stamp": "2023-11-29T21:01:00+00:00",
-   "newer_stamp": "2023-11-29T21:01:00+00:00",
-   "same_instant": true,
-   "date_disagreement": true,
-   "quantity_measurement": false,
-   "label": "distinct_occurrence",
-   "reason": "Emma Taylor book reading on 2023-11-29 and on 2023-11-22: two events",
-   "outcomes": {
-    "flag": 1
-   },
-   "dbs": [
-    "eval/results/ku-db/603deb26.db"
-   ]
-  },
-  {
-   "sig": "2036f393d38f",
-   "key": "user attended effective communication workshop at convention center on",
-   "entity": "user",
-   "older": "User attended the \"Effective Communication\" workshop at the convention center on 2023-05-13",
-   "newer": "The user attended the Effective Communication workshop at the convention center on 2023-05-14",
-   "older_stamp": "2023-05-18T22:27:00+00:00",
-   "newer_stamp": "2023-05-18T22:27:00+00:00",
-   "same_instant": true,
-   "date_disagreement": true,
-   "quantity_measurement": false,
-   "label": "distinct_occurrence",
-   "reason": "Effective Communication workshop on 2023-05-13 and 2023-05-14: two sessions",
-   "outcomes": {
-    "flag": 1
-   },
-   "dbs": [
-    "eval/results/ku-db/72e3ee87.db"
-   ]
-  },
-  {
-   "sig": "307d9370e391",
-   "key": "user attended full day workshop on project management on",
-   "entity": "user",
-   "older": "The user attended a full-day workshop on project management on 2023-05-16",
-   "newer": "User attended a full-day workshop on project management on 2023-05-10",
-   "older_stamp": "2023-05-17T16:38:00+00:00",
-   "newer_stamp": "2023-05-17T16:38:00+00:00",
-   "same_instant": true,
-   "date_disagreement": true,
-   "quantity_measurement": false,
-   "label": "distinct_occurrence",
-   "reason": "project-management workshop on 2023-05-16 and on 2023-05-10: two sessions",
-   "outcomes": {
-    "flag": 1
-   },
-   "dbs": [
-    "eval/results/ku-db/cf22b7bf.db"
-   ]
-  },
-  {
    "sig": "9cebb68e2a53",
    "key": "user costume fitting at theater costume department on",
    "entity": "schedule",
@@ -1023,63 +1103,23 @@
    ]
   },
   {
-   "sig": "df9991e95852",
-   "key": "user family dinner on",
-   "entity": "user",
-   "older": "The user has a family dinner on 2023-06-10",
-   "newer": "The user has a family dinner on Saturday 2023-06-03",
-   "older_stamp": "2023-06-01T09:48:00+00:00",
-   "newer_stamp": "2023-06-01T09:48:00+00:00",
+   "sig": "7a2258fc82bd",
+   "key": "user off coupon hill science diet",
+   "entity": "coupons",
+   "older": "User has a $1 off coupon for Hill's Science Diet",
+   "newer": "User has a $5 off coupon for Hill's Science Diet",
+   "older_stamp": "2023-06-05T18:29:00+00:00",
+   "newer_stamp": "2023-06-05T18:29:00+00:00",
    "same_instant": true,
-   "date_disagreement": true,
+   "date_disagreement": false,
    "quantity_measurement": false,
    "label": "distinct_occurrence",
-   "reason": "family dinner on 2023-06-10 and on 2023-06-03: two dinners",
+   "reason": "two coupons held together, not one coupon changing: the capture says 'I also have a $1 off coupon ... in addition to the $5 off coupon'",
    "outcomes": {
     "flag": 1
    },
    "dbs": [
-    "eval/results/ku-db/c4ea545c.db"
-   ]
-  },
-  {
-   "sig": "8e0a7ff3a36f",
-   "key": "user met jason at techconnect conference on",
-   "entity": "jason",
-   "older": "The user met Jason at the TechConnect conference on 2023-05-16",
-   "newer": "The user met Jason at the TechConnect conference on 2023-02-10/11",
-   "older_stamp": "2023-05-23T20:06:00+00:00",
-   "newer_stamp": "2023-05-23T20:06:00+00:00",
-   "same_instant": true,
-   "date_disagreement": true,
-   "quantity_measurement": false,
-   "label": "distinct_occurrence",
-   "reason": "met Jason at TechConnect on 2023-05-16 and on 2023-02-10/11: two meetings",
-   "outcomes": {
-    "flag": 1
-   },
-   "dbs": [
-    "eval/results/ku-db/5a4f22c0.db"
-   ]
-  },
-  {
-   "sig": "813d94aa6281",
-   "key": "user received helpful response from member in slack channel freelancer on",
-   "entity": "user",
-   "older": "User received helpful responses from 3 members in the Slack channel for freelancers on 2023-08-03",
-   "newer": "The user received helpful responses from 3 members in the Slack channel for freelancers on 2023-08-05",
-   "older_stamp": "2023-08-05T21:11:00+00:00",
-   "newer_stamp": "2023-08-05T21:11:00+00:00",
-   "same_instant": true,
-   "date_disagreement": true,
-   "quantity_measurement": false,
-   "label": "distinct_occurrence",
-   "reason": "helpful responses in the freelancers Slack on 2023-08-03 and again on 2023-08-05: two sessions",
-   "outcomes": {
-    "flag": 1
-   },
-   "dbs": [
-    "eval/results/ku-db/031748ae.db"
+    "eval/results/ku-db/07741c45.db"
    ]
   },
   {
@@ -1263,26 +1303,6 @@
    ]
   },
   {
-   "sig": "7a2258fc82bd",
-   "key": "user off coupon hill science diet",
-   "entity": "coupons",
-   "older": "User has a $1 off coupon for Hill's Science Diet",
-   "newer": "User has a $5 off coupon for Hill's Science Diet",
-   "older_stamp": "2023-06-05T18:29:00+00:00",
-   "newer_stamp": "2023-06-05T18:29:00+00:00",
-   "same_instant": true,
-   "date_disagreement": false,
-   "quantity_measurement": false,
-   "label": "true_update",
-   "reason": "$1 off the Hill's Science Diet coupon became $5 off: the newer value is the current coupon (judgement call: could be two coupons)",
-   "outcomes": {
-    "flag": 1
-   },
-   "dbs": [
-    "eval/results/ku-db/07741c45.db"
-   ]
-  },
-  {
    "sig": "11fce6a5a39c",
    "key": "user saw black key and tame impala at joshua tree music festival",
    "entity": "user",
@@ -1360,26 +1380,6 @@
    },
    "dbs": [
     "eval/results/ku-db/b6019101.db"
-   ]
-  },
-  {
-   "sig": "ee1b244264cd",
-   "key": "user year old kid",
-   "entity": "user",
-   "older": "The user has a 13-year-old kid",
-   "newer": "The user has a 14-year-old kid",
-   "older_stamp": "2023-05-24T23:29:00+00:00",
-   "newer_stamp": "2023-05-24T23:29:00+00:00",
-   "same_instant": true,
-   "date_disagreement": false,
-   "quantity_measurement": false,
-   "label": "true_update",
-   "reason": "the kid was 13 and is now 14: the newer age is current",
-   "outcomes": {
-    "flag": 1
-   },
-   "dbs": [
-    "eval/results/ku-db/dad224aa.db"
    ]
   }
  ]

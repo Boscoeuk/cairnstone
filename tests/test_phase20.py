@@ -189,6 +189,55 @@ def test_brief_loses_no_fact_when_the_pair_is_flagged(db, monkeypatch):
     assert len(fixed_sel) > len(old_sel), (len(old_sel), len(fixed_sel))
 
 
+def test_flagged_older_side_stays_when_its_newer_side_misses_the_budget(db):
+    """Rework R1: an older side is free only when its NEWER side is selected.
+
+    Before the two-pass pack, every CANDIDATE's older side was skipped as a
+    record and re-attached only if the newer side landed in `selected`. When the
+    newer side did not fit the budget or a per-page slot, the older fact was in
+    neither place and vanished from the brief entirely (measured: 26 orphans
+    over the 74 real briefs, mostly older location flags, two of them
+    shipped-baseline losses). Here the newer location fact scores below the
+    fillers and cannot fit; the older location fact must stay as an ordinary
+    record, not be dropped.
+    """
+    older, newer = _write(db, [
+        ("misc/user", "user", "The user lives in Springfield, Illinois.",
+         "2023-06-01T00:00:00+00:00"),
+        ("people/user", "user",
+         "The user lives in a suburb of a major city, about 20 miles outside "
+         "of downtown", "2023-06-05T00:00:00+00:00"),
+    ])
+    _write(db, [
+        ("misc/notes0", "notes0", "The user was born in Springfield",
+         "2023-06-02T00:00:00+00:00"),
+        ("misc/notes1", "notes1",
+         "The user often visits Springfield for work",
+         "2023-06-03T00:00:00+00:00"),
+        ("misc/notes2", "notes2",
+         "The user grew up in Springfield and went to school there",
+         "2023-06-04T00:00:00+00:00"),
+        ("misc/notes3", "notes3",
+         "The user recommends Springfield to anyone visiting Illinois",
+         "2023-06-06T00:00:00+00:00"),
+    ])
+    result = consolidate(db[0], db[1])
+    assert result["flagged"] == 1 and result["superseded"] == 0, result
+    assert _row(db[0], older)["status"] == "active"
+    assert _row(db[0], newer)["status"] == "active"
+
+    # A budget that the newer side cannot fit: the older side must still be a
+    # record, and it must not be marked as a free companion.
+    _stable, brief, sel = retrieve.build_brief(
+        db[0], db[1], "Where does the user live in Springfield?", 40)
+    records = _records_section(brief)
+    assert "- The user lives in Springfield, Illinois." in records, records
+    assert "The user lives in a suburb" not in brief, brief
+    by_id = {f["id"]: f for f in sel}
+    assert older in by_id, sel
+    assert not by_id[older].get("companion"), sel
+
+
 def test_cross_page_occurrence_pair_is_flagged(db):
     """P6 compares by entity, not by page: the same claim restated on
     misc/user and people/user is one pair."""

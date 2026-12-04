@@ -118,20 +118,27 @@ resolved newest-first: precision 1.000, n=3; destructive retirements 0), and fla
 ambiguous, 1 restatement and 2 resolvable-but-indistinguishable (MCU measurement window, one donation
 date). Recall 0.500 on that nine-pair decision surface is the price of safety: 3 resolvable pairs are
 left unresolved because the evidence cannot separate them, and none of them loses a fact. Over the
-whole labelled corpus (n=66) precision stays 1.000 (n=3) and recall falls from 0.353 (n=17) to 0.176
-(n=17) — the other 57 pairs were already flagged before this phase (they share one capture timestamp,
-so the equal-instant rule applied), and 11 of them are resolvable restatements or updates that the pass
-also leaves flagged. Flagging a resolvable pair costs resolution, never a fact.
+whole labelled corpus (n=66) precision stays 1.000 (n=3) and recall falls from 0.400 (n=15) to 0.200
+(n=15) — the other 57 pairs were already flagged before this phase (they share one capture timestamp,
+so the equal-instant rule applied), and 9 of them are resolvable restatements or updates that the pass
+also leaves flagged. Flagging a resolvable pair costs resolution, never a fact. Six of the 57 are one
+occurrence whose extracted date disagrees with itself ("last weekend" extracted as two days); they are
+labelled `ambiguous_extraction_conflict` — possibly destructive, not resolvable — because the flag is
+the right outcome but the pair is not evidence of two events. That is an extraction-side defect
+(relative dates resolved inconsistently for one event at one capture time) and is not fixed here.
 
 Brief-level cost over the 74 knowledge-update briefs, measured under both rules with the same retrieval
 code (`eval/date_brief_check.py`): 0 regressions (every fact text the pre-fix-rule brief carried is
 still carried), +177 tokens in total, +4 selected facts and 3 new "Earlier:" notes. Against the brief
 the shipped phase-19 code actually produced (`eval/results/date-brief-arm-head.json`, dumped by
-`eval/date_brief_arm.py` in a pre-phase-20 checkout) the fixed code loses 6 record texts across the 74
-briefs; that delta comes from the retrieval-side changes this phase made (entity-scoped notes and
-charging a flagged pair once), not from the date guard, and the six are listed in the phase-20 report.
-A flagged pair's older fact is charged no budget — it is rendered inside the note, not as a second
-record — because paying for both displaced unrelated facts from a full brief.
+`eval/date_brief_arm.py` in a pre-phase-20 checkout) the fixed code loses 4 record texts across the 74
+briefs (it lost 6 before the retrieval rework). All four are collateral packing loss from freeing a
+flagged older side from the record budget — the greedy pack then fits other facts and the lost fact no
+longer does; none of the four questions has a date retirement, so the guard cannot be the cause. The
+four are listed and attributed in the phase-20 report. A flagged pair's older fact is charged no budget
+while its NEWER side reaches the brief — it is rendered inside the note, not as a second record —
+because paying for both displaced unrelated facts from a full brief. An older side whose newer side
+does NOT reach the brief is packed as an ordinary record, so a flagged older fact is never dropped.
 
 ## P7 — Dedupe by evidence, not by wording
 
