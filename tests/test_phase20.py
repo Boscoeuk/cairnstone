@@ -238,9 +238,76 @@ def test_flagged_older_side_stays_when_its_newer_side_misses_the_budget(db):
     assert not by_id[older].get("companion"), sel
 
 
+_PAD = " with a long commute and many neighbours and a small garden and a dog"
+
+# Two text/question variants taken from the adversarial grid in the phase-20
+# report (2x2x2x2 texts x 3 layouts x 5 questions x budgets 8-159). The first
+# is the fixture R1b used; the second pads the older Rachel fact ("Rachel lives
+# in Chicago near the user"), the grid's text variant (0,0,1,0). Both flag two
+# pairs, and at HEAD both leave a winner in the final pack's free set on some
+# budgets, so neither variant is vacuous.
+_TWO_PAIR_VARIANTS = [
+    (
+        [("people/user", "user", "The user lives in Springfield, Illinois.",
+          "2023-06-01T00:00:00+00:00"),
+         ("people/user", "user", "The user lives in Austin.",
+          "2023-06-05T00:00:00+00:00"),
+         ("people/rachel", "rachel", "Rachel lives in Chicago.",
+          "2023-06-02T00:00:00+00:00"),
+         ("people/rachel", "rachel", "Rachel lives in Boston" + _PAD * 2,
+          "2023-06-06T00:00:00+00:00")],
+        ["Rachel Chicago user",
+         "Does Rachel live in Chicago or the user in Austin?"],
+    ),
+    (
+        [("people/user", "user", "The user lives in Springfield, Illinois.",
+          "2023-06-01T00:00:00+00:00"),
+         ("people/user", "user", "The user lives in Austin.",
+          "2023-06-05T00:00:00+00:00"),
+         ("people/rachel", "rachel",
+          "Rachel lives in Chicago near the user" + _PAD,
+          "2023-06-02T00:00:00+00:00"),
+         ("people/rachel", "rachel", "Rachel lives in Boston.",
+          "2023-06-06T00:00:00+00:00")],
+        ["Where do the user and Rachel live?",
+         "Does Rachel live in Chicago or the user in Austin?"],
+    ),
+]
+
+
+def _build_with_free_sets(conn, brain, question, budget):
+    """Build a brief and read the free set of every `_pack` call directly.
+
+    The free set is the `free_ids` argument of `_pack`, read through
+    `sys.setprofile`. That read is code-agnostic: it works unchanged on the
+    pre-R1b two-pass code (where the second pack's free set is the final one)
+    and on the fixed-point code (where the last pack's free set is), so the
+    test can be run against both trees without a seam in `retrieve.py`.
+
+    Returns (brief ids, [free set per pack], [winner ids per pack]).
+    """
+    packs = []
+    winners = []
+
+    def profiler(frame, event, arg):
+        if (event == "call" and frame.f_code.co_name == "_pack"
+                and "free_ids" in frame.f_code.co_varnames):
+            packs.append(set(frame.f_locals["free_ids"]))
+            w = frame.f_locals.get("winners")
+            winners.append({f["id"] for _s, f in w} if w is not None else None)
+
+    sys.setprofile(profiler)
+    try:
+        _stable, _brief, sel = retrieve.build_brief(conn, brain, question,
+                                                    budget)
+    finally:
+        sys.setprofile(None)
+    return {f["id"] for f in sel}, packs, winners
+
+
 @pytest.mark.parametrize("budget", range(8, 80))
-def test_no_older_side_is_orphaned_with_two_flagged_pairs(db, budget):
-    """Rework R1b: a fixed-point free set, not two packs.
+def test_no_free_winner_is_orphaned_with_two_flagged_pairs(db, budget):
+    """Rework R1c: the orphan property, asserted directly.
 
     Two packs are not enough with two flagged pairs. Pass 1 selects newer A;
     pass 2 charges older B (its newer B missed the budget), which can displace
@@ -248,45 +315,37 @@ def test_no_older_side_is_orphaned_with_two_flagged_pairs(db, budget):
     neither a record nor a companion and leaves the brief. That is the R1 drop
     one level down (measured: 1,214 of 36,480 grid points on this brain).
 
-    The invariant, stated without instrumentation: an older side absent from the
-    brief must not be absent BECAUSE it was freed. Turning the free mechanism
-    off (`_older_sides` -> empty) makes every older side an ordinary record, so
-    if the absent older side reappears in that pack it was in the final free set
-    and was orphaned. Parametrised over the budgets where the defect showed.
-    """
-    o_a, n_a, o_b, n_b = _write(db, [
-        ("people/user", "user", "The user lives in Springfield, Illinois.",
-         "2023-06-01T00:00:00+00:00"),
-        ("people/user", "user", "The user lives in Austin.",
-         "2023-06-05T00:00:00+00:00"),
-        ("people/rachel", "rachel", "Rachel lives in Chicago.",
-         "2023-06-02T00:00:00+00:00"),
-        ("people/rachel", "rachel",
-         "Rachel lives in Boston" + " with a long commute and many neighbours"
-         " and a small garden and a dog" * 2, "2023-06-06T00:00:00+00:00"),
-    ])
-    result = consolidate(db[0], db[1])
-    assert result["flagged"] == 2 and result["superseded"] == 0, result
+    The property asserted is the real one: **no winner in the free set of the
+    final pack may be absent from the brief.** The free set is read from
+    `_pack`'s `free_ids` argument, not inferred from a counterfactual, so this
+    test fails at `8f46172` for the actual orphan rather than by accident.
 
-    olders = {o_a: "The user lives in Springfield, Illinois.",
-              o_b: "Rachel lives in Chicago."}
-    for question in ("Rachel Chicago user",
-                     "Does Rachel live in Chicago or the user in Austin?"):
-        _s, brief, sel = retrieve.build_brief(db[0], db[1], question, budget)
-        ids = {f["id"] for f in sel}
-        absent = [o for o in olders if o not in ids]
-        if not absent:
-            continue
-        saved = retrieve._older_sides
-        retrieve._older_sides = lambda conn, selected: set()
-        try:
-            _s2, brief2, sel2 = retrieve.build_brief(db[0], db[1], question,
-                                                     budget)
-        finally:
-            retrieve._older_sides = saved
-        packed_without_freeing = {f["id"] for f in sel2}
-        orphaned = [o for o in absent if o in packed_without_freeing]
-        assert orphaned == [], (question, budget, orphaned, brief)
+    (Rework R1b's counterfactual check -- stub `_older_sides` to empty and see
+    whether the absent older side reappears -- was dropped: greedy packing is
+    not monotone in what gets charged, so an older side that was legitimately
+    charged as a record and lost the budget to an unrelated fact reappears too,
+    and the predicate fires on points with no orphan. Over the same grid it
+    missed 791 of the 1,214 true orphans at `8f46172` and fired on 362 HEAD
+    points that had none.)
+    """
+    conn, _unused = db
+    ws = store.create_workspace(conn, "two-pair")
+    for variant, (rows, questions) in enumerate(_TWO_PAIR_VARIANTS):
+        brain = store.create_brain(conn, ws, "two-pair-%d" % variant,
+                                   "two-pair-%d" % variant)
+        ids = _write((conn, brain), rows)
+        result = consolidate(conn, brain)
+        assert result["flagged"] == 2 and result["superseded"] == 0, result
+        for question in questions:
+            brief_ids, packs, winners = _build_with_free_sets(
+                conn, brain, question, budget)
+            # A read that captured nothing would pass vacuously: the whole
+            # point of R1c is that the free set is read directly.
+            assert packs and winners and None not in winners, (
+                variant, question, budget, packs)
+            orphaned = (packs[-1] & winners[-1]) - brief_ids
+            assert not orphaned, (variant, question, budget, sorted(orphaned),
+                                  ids)
 
 
 def test_cross_page_occurrence_pair_is_flagged(db):

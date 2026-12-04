@@ -34,7 +34,7 @@ changes no compile behaviour.
 | `eval/date_pair_audit.py` | model-free audit of every non-advisory numeric/date-slot disagreement on SQLite backup copies of the 101-database corpus, with `--mutant` flipping only the new branch. All 66 candidate pairs are hand-labelled by digest; a re-run reports an unlabelled pair instead of skipping it. **Rework R3:** new label class `ambiguous_extraction_conflict` (possibly destructive, not resolvable) for one occurrence whose extracted date/value disagrees; six pairs moved into it, the Hill's Science Diet coupon pair relabelled `distinct_occurrence`, the 13/14-year-old kid pair relabelled `ambiguous_extraction_conflict`. |
 | `eval/date_brief_check.py`, `eval/date_brief_arm.py`, `eval/inspect_date_brief_check.py` | brief-level check under both rules, a dump of the shipped pre-phase-20 briefs, and a one-question inspector. Unchanged behaviour; re-run for R2 and R1b. **Rework R1b:** the output path now follows the mode — rule-to-rule writes `eval/results/date-brief-check.json`, the `--baseline-json` (shipped-baseline) mode writes `eval/results/date-brief-check-head.json` directly, and `--out` overrides either — so the head dump is no longer a hand copy of the rule-to-rule file. |
 | `eval/results/date-pairs.json`, `date-pairs-mutant.json`, `date-brief-check.json`, `date-brief-check-head.json`, `date-brief-arm-head.json` | measurement outputs (fixed rule, mutant, brief check under both rules, brief check against the shipped phase-19 arm, and the shipped arm itself). Re-generated for the audit and the two brief checks; the shipped arm dump was **not** re-dumped. |
-| `tests/test_phase20.py` | 82 tests, including the in-suite mutant proof, the R1 regression test (a flagged older side whose newer side is excluded by the budget must stay in the brief as an ordinary record) and the R1b regression test (72 parametrised budgets on a two-flagged-pair brain: no older side may be absent from the brief because it was freed). |
+| `tests/test_phase20.py` | 82 tests, including the in-suite mutant proof, the R1 regression test (a flagged older side whose newer side is excluded by the budget must stay in the brief as an ordinary record) and the R1c regression test (72 parametrised budgets × two text variants on a two-flagged-pair brain: no winner in the final pack's free set may be absent from the brief, read directly from `_pack`'s `free_ids`). |
 | `docs/compile-policies.md` (P6), `README.md` | wording matches the code: the guarantee is `cat:qty:`-only, the numeric slot retires only what carries no year anchor, "single-valued by rule" not "provably". |
 
 Commit: the commit that carries this report (the tree is otherwise clean).
@@ -218,13 +218,31 @@ The free set only shrinks, so this terminates in at most |free|+1 packs, and at 
 free id's newer side is in the final pack, so it is always re-attached: no orphan is possible by
 construction. There is no global instrumentation — the final free set is a local.
 
+#### Rework R1c (review `t_9333bc17`) — the test and the grid read the free set directly
+
+Review `t_9333bc17` accepted the fixed point and requested three changes, all in the evidence and the
+wording; `retrieve.py` is unchanged by this rework. The regression test's counterfactual predicate was
+an unsound proxy for the property, and the HEAD grid figure was read through `_older_sides`, so it was
+0 by construction. Both now read the free set the final pack actually used.
+
 Measured on the adversarial grid (2×2×2×2 text variants × 3 page layouts × 5 questions × budgets
-8–159 = 36,480 points, two flagged pairs in one brain):
+8–159 = 36,480 points, two flagged pairs in one brain). The orphan figure is a **direct free-set
+read**: `grid_orphan_direct.py` (card workspace, attached) reads the `free_ids` argument of every
+`_pack` call through `sys.setprofile`, so the last captured set is the free set the final pack
+actually used, and the script runs unchanged on both trees. This replaces R1b's `grid_orphan.py`,
+which read `calls[-2]` of `_older_sides`: at HEAD that call is `_older_sides(final selection)`, not
+the free set, and the attach loop adds every winner in it, so it read 0 whatever the loop did
+(review `t_9333bc17` C2). The 0 is true; the read is now direct.
 
 | | 8f46172 | this revision |
 |---|---|---|
-| grid points with a harmful orphan | **1,214** (budgets 8–76) | **0** |
-| regression test, budgets 8–79 (72 budgets × 2 questions) | 65 of 72 budget cases fail | **72 pass** |
+| grid points with a harmful orphan (direct free-set read) | **1,214** (budgets 8–76) | **0** |
+| grid points where the free set contains a winner (the read is not vacuous) | 26,831 | 25,617 |
+| packs per brief on the grid | 2 on all 36,480 points | 1 on 24,549, 2 on 10,027, **3 on 1,904** |
+| regression test, budgets 8–79 (72 budgets × 2 text variants × 2 questions) | 65 of 72 budget cases fail | **72 pass** |
+
+The grid reaches the |free|+1 = 3 bound on 1,904 points, so the bound is exercised, not only argued.
+"Max 2" is a corpus-only figure (the cost paragraph below); the grid does not hold to it.
 
 Corpus impact of the fixed point: **0**. Both brief-check JSONs rebuild byte-identical to the committed
 ones (see below), so no brief changed at the 74-question budget or at the shipped-baseline arm — the
@@ -233,11 +251,20 @@ converges after 1 packing iteration on 44 of the 74 briefs and 2 on the other 30
 packs than the rejected two-pass shape); the |free|+1 bound is a worst case that this corpus does not
 approach.
 
-The regression test (`tests/test_phase20.py::test_no_older_side_is_orphaned_with_two_flagged_pairs`,
-parametrised over budgets 8–79) states the invariant without instrumentation: an older side absent from
-the brief must not be absent BECAUSE it was freed. Turning the free mechanism off (`_older_sides` →
-empty) makes every older side an ordinary record, so an absent older side that reappears in that pack
-was in the final free set and was orphaned. It fails at `8f46172` and passes here.
+The regression test (`tests/test_phase20.py::test_no_free_winner_is_orphaned_with_two_flagged_pairs`,
+parametrised over budgets 8–79) asserts the property directly: **no winner in the free set of the final
+pack may be absent from the brief.** It reads `_pack`'s `free_ids` argument through `sys.setprofile`
+(the same read as the grid script) and asserts `free ∩ winners ⊆ brief ids` over four (text, layout,
+question) variants taken from the grid. The assertion is not vacuous: at HEAD the final free set
+contains a winner on 7, 41, 42 and 42 of the 72 budgets respectively, and a read that captured no pack
+fails the test explicitly. It fails at `8f46172` (65 of 72 budget cases; the orphaned id is "Rachel
+lives in Chicago.") and passes here.
+
+Rework R1b's counterfactual check — stub `_older_sides` to empty and see whether the absent older side
+reappears — was dropped. Greedy packing is not monotone in what gets charged, so an older side that
+was legitimately charged as a record and lost the budget to an unrelated fact reappears as well, and
+the predicate fires on points with no orphan: over the same grid it missed 791 of the 1,214 true
+orphans at `8f46172` and fired on 362 HEAD points that had none (review `t_9333bc17` C1).
 
 ### Rework R2 — the four remaining shipped-baseline losses, attributed
 
@@ -269,16 +296,17 @@ binding, these four are the follow-up work.
 `tests/test_phase20.py`: 82 tests, all passing — occurrence pair flagged and neither retired, brief
 names the newer date and carries the older, no fact lost when the pair is flagged, **a flagged older
 side whose newer side is excluded by the budget stays in the brief as an ordinary record (R1)**, **no
-older side is absent from a two-flagged-pair brief because it was freed, over 72 parametrised budgets
-(R1b)**, cross-page pair flagged, duration and bare number still retire, undated month still retires,
-N11 untouched, advisory quantity slot still flags without a `reason` field, and the in-suite mutant
-proof (`guard = False` retires the older occurrence again, so the guard is load-bearing).
+winner in the final pack's free set is absent from a two-flagged-pair brief, over 72 parametrised
+budgets and two text variants, with the free set read directly (R1c)**, cross-page pair flagged,
+duration and bare number still retire, undated month still retires, N11 untouched, advisory quantity
+slot still flags without a `reason` field, and the in-suite mutant proof (`guard = False` retires the
+older occurrence again, so the guard is load-bearing).
 
 Both retrieval tests are load-bearing: the R1 test fails against the `869a310` retrieval code (the
-older fact is absent from the brief entirely), and the R1b test fails at `8f46172` on 65 of its 72
-budget cases; both pass here.
+older fact is absent from the brief entirely), and the R1c test fails at `8f46172` on 65 of its 72
+budget cases with the orphaned id read directly (3, "Rachel lives in Chicago."); both pass here.
 
-Full suite: **332 passed**, 0 failed (259 before the reworks, +1 for R1, +72 for R1b, plus the rest of
+Full suite: **332 passed**, 0 failed (259 before the reworks, +1 for R1, +72 for R1c, plus the rest of
 the repository's tests; the local `test_quote_integrity` rules file is present in this checkout, so
 nothing was skipped).
 
@@ -321,8 +349,9 @@ the same three jobs; report commit `8f46172`, run `47315717838` green. This revi
   measurably improve answers, n=74, p=1.0) is unchanged.
 - **The R1b fix is proved on a synthetic grid, not on a corpus that exercises it.** The 74 briefs do
   not contain the two-pair case (0 orphans before and after), so the corpus figures cannot confirm the
-  fix — the 36,480-point adversarial grid and the 72-budget regression test are the evidence. Other
-  corpora with several flagged pairs at tight budgets are covered by the invariant, not measured.
+  fix — the 36,480-point adversarial grid and the 72-budget regression test are the evidence, and both
+  now read the free set the final pack used directly. Other corpora with several flagged pairs at tight
+  budgets are covered by the invariant, not measured.
 - **Labels are single-annotator** (mine, against capture bodies, session dates and quotes). The
   corrected labels above are my reading of the review; Tes should check the new class boundaries —
   in particular the coupon pair and the 13/14-year-old kid pair.
