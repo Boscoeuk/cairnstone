@@ -240,9 +240,13 @@ removes a true fact from the brain. It is not fixed here because the obvious gua
 frequency/duration collisions into flags — would also break the genuine Luna 6->9 month pair, whose two
 facts share only "luna". A real fix is a design change and belongs after the measurement.
 
-**Resolved in phase 19** (`reports/phase19-report.md`): quantity slots are advisory — they flag, never
-retire — so no quantity collision can delete a fact. Measured on 101 databases, the pre-fix rule
-retired 12 quantity pairs, 3 of them different attributes; the fixed rule retires none destructively.
+**Resolved in phase 19** (`reports/phase19-report.md`): quantity slots are advisory — a `cat:qty:`
+disagreement flags and neither fact is retired — so no quantity collision can delete a fact. The
+phase-15 numeric slot is unaffected and can still retire a measurement when its verb-object key
+matches: 3 of the 9 retirements the fixed code makes on the 101-database corpus are quantities (Fitbit
+tenure, MCU films, to-watch list), all true updates. Measured on 101 databases, the pre-fix rule
+retired 12 quantity pairs, 3 of them different attributes; the fixed rule retires none of those 3
+destructively, and 2 of the 8 true updates are retired by the numeric slot.
 
 Tes also recorded two false negatives, both in the safe direction: "completed a 5 km run" -> "completed
 a 10 km run" does not supersede (the spec rule keeps the numeral because a noun follows the unit), and

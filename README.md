@@ -110,13 +110,16 @@ What it gives you that those do not:
    briefs degrade to lexical when the embedding sidecar is absent.
 4. **It keeps history instead of overwriting it.** Facts are superseded, never deleted; duplicates are
    linked as corroboration; and a model-free consolidation pass runs nightly to resolve what it can
-   and flag what it cannot. A disagreement is retired only when the attribute is provably single-valued
-   (age, location, occupation, relationship status, a date); a quantity measurement — a count, a
-   duration, a frequency — is flagged instead, because the text does not always name what is being
-   measured and a wrong retirement would delete a true fact (policy P6 in `docs/compile-policies.md`,
-   measurement in `reports/phase19-report.md`). That pass is hygiene, not an accuracy claim: at n=74
-   knowledge-update questions it moved accuracy by one question in each direction (1 gained, 2 lost,
-   p=1.0), measured on the code before the quantity fix (see `reports/ku-paired-74q-result.md`).
+   and flag what it cannot. Retirement is limited to keys that are single-valued by rule — the phase-15
+   numeric/date key, which carries the verb and object, and relationship status; those keys are
+   heuristics, not proofs. A disagreement on a `cat:qty:` slot — a count, a duration, a frequency — is
+   flagged instead, because the text does not always name what is being measured and a wrong retirement
+   would delete a true fact. The numeric slot can still retire a measurement when its verb-object key
+   matches: 3 of the 9 retirements the fixed code makes on the 101-database audit corpus are quantities
+   (policy P6 in `docs/compile-policies.md`, measurement in `reports/phase19-report.md`). That pass is
+   hygiene, not an accuracy claim: at n=74 knowledge-update questions it moved accuracy by one question
+   in each direction (1 gained, 2 lost, p=1.0), measured on the code before the quantity fix (see
+   `reports/ku-paired-74q-result.md`).
 
 And what it is **not** good at: commonsense questions needing inference beyond the recorded claims
 (63.6% against 72.7% for full context), single-hop questions, where it trails slightly (73.7% vs

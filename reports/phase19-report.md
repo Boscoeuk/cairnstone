@@ -1,14 +1,21 @@
-# Phase 19 report — quantity retirement stops deleting true facts
+# Phase 19 report — quantity slots become advisory: a `cat:qty:` disagreement flags, never retires
 
 **Date:** 2026-12-04. **Implementer:** Polly (coordinator; the fix and its measurement are deterministic
 and model-free). **Review:** requested from Tes.
 
 **Decision taken in this phase (the product question, item (b) on the card):** the consolidation pass
-stays, as hygiene. Retirement is restricted to attributes that are provably single-valued (age,
-location, occupation, relationship status, a date). A quantity measurement — a count, a duration, a
-frequency — is **flagged, never retired**. The nightly pass still resolves contradictions it can prove
-and now flags the ones it cannot prove instead of guessing; nothing is deleted. This is not an accuracy
-claim and does not change the phase-18 verdict that consolidation does not measurably improve answers.
+stays, as hygiene. Retirement is limited to keys that are single-valued by rule — the phase-15
+numeric/date key, which carries the verb and object, and relationship status; those keys are heuristics,
+not proofs. A disagreement on a `cat:qty:` slot — a count, a duration, a frequency — is **flagged, never
+retired**. The nightly pass still resolves contradictions whose key can separate them and now flags the
+quantity ones instead of guessing; nothing is deleted on a quantity slot. This is not an accuracy claim
+and does not change the phase-18 verdict that consolidation does not measurably improve answers.
+
+**The guarantee is `cat:qty:`-only, and that is worth stating plainly.** The phase-15 numeric slot
+still retires a measurement when its verb-object key matches. On the same 101 databases the fixed code
+still makes 9 retirements in total, and 3 of them are quantities (Fitbit tenure 6->9 months, MCU films
+4->5, to-watch list 20->25) — all true updates, none destructive. "Quantities are never retired" would be
+an overclaim; "a `cat:qty:` disagreement is never retired" is what the code does.
 
 ## Why this and not something else
 
@@ -39,7 +46,7 @@ then runs on the same copy and each pair's outcome is read back from fact status
 | 4 | eggs 30 -> 20 dozen | true_update | retire | flag |
 | 5 | MCU films 4 -> 5 | true_update | retire | retire (numeric slot) |
 | 6 | Emma recipes 2 -> 3 | true_update | retire | flag |
-| 7 | H&M tops bought 3 -> owns 5 | true_update | retire | flag |
+| 7 | H&M tops bought 3 -> owns 5 | true_update (arguably compatible, see caveats) | retire | flag |
 | 8 | yoga twice -> three times a week | true_update | retire | flag |
 | 9 | **Luna waking the user at 4:30 vs user swimming** | distinct_attribute | **retire** | flag |
 | 10 | **user waking at 6:30 vs swimming** | distinct_attribute | **retire** | flag |
@@ -50,14 +57,31 @@ then runs on the same copy and each pair's outcome is read back from fact status
 
 Measured, with the same script in both modes:
 
-    pre-fix (--mutant): retirements 12 — 9 true, 3 destructive; precision 0.727
+    pre-fix (--mutant): retirements 12 — 9 true, 3 destructive (4 if the H&M pair is read
+                        as compatible); precision 0.727 (0.667 on that reading)
     fixed:              retirements  2 — 2 true, 0 destructive; precision 1.000
-                        every one of the 14 pairs keeps both facts live or keeps the
-                        current value live; 12 pairs now flag
+                        (n=2 retirements, so one label error would move it by 0.5)
+                        12 pairs now flag; every pair keeps the current value live and
+                        6 of the 8 true updates keep both facts live
 
-The two remaining retirements are made by the **numeric slot** (`_split_subject_slot`, phase 15), not by
-a quantity slot: its key carries the verb and object ("user watched mcu film in month before"), so it
-does prove what is being measured, and both retirements are correct. Residual risk is stated below.
+**Label caveats (two, both disclosed because they weaken the figures above):**
+
+- **H&M "bought three tops" -> "owns five tops" is an event/state pair.** Buying three tops and owning
+  five tops can both be true at once, so this is arguably a *compatible* pair rather than one
+  measurement with a newer value. It does not change the fixed result — the pair is flagged either way —
+  but on the compatible reading the pre-fix figures become **4 destructive and precision 0.667**. The
+  pre-fix destructive count is therefore quoted as "3 (4 if H&M bought/owns is read as compatible)".
+- **Precision 1.000 rests on n=2 retirements.** One mislabelled pair moves it by 0.5. It is a statement
+  about two pairs, not a robust estimate.
+
+Tes reviewed all 14 labels and agreed with 13; the H&M row is the disagreement, recorded here rather
+than silently relabelled.
+
+The two retirements the fixed code still makes inside the audited pairs are made by the **numeric slot**
+(`_split_subject_slot`, phase 15), not by a quantity slot: its key carries the verb and object ("user
+watched mcu film in month before"), so it does separate what is being measured, and both retirements
+are correct. That slot is heuristic, not a proof, and it is not audited pair-by-pair — see "What is
+still wrong".
 
 Corpus split, because it matters for reading the phase-18 report: on the 74 run brains the old rule
 retired 9 quantity facts, of which **1** was destructive (sneakers-vs-running, `e66b632c`); on the 27
@@ -129,23 +153,39 @@ same code path with only that one switch changed.
 
 ## What is still wrong, stated plainly
 
-- **The numeric slot still retires**, and its key is heuristic (subject prefix up to the number). On the
-  audited corpus both of its retirements are correct, but it has not been audited the way quantity slots
-  now have. A future phase should label its pairs the same way.
+- **The numeric/date slot still retires, and nobody has labelled its pairs.** At `8251e5a` the fixed
+  code makes **9 retirements** on the 101 databases (re-ran the enumeration myself; same 9 Tes listed).
+  **0 are confirmed destructive.** 5 look like true updates (the 3 quantities above, the Dear Evan
+  Hansen date pair on `gpt4_76048e76`, and the `07741c45` donation date); 1 is a dataset
+  self-contradiction resolved newest-first (age 32 -> 30, `a1eacc2a`); and **3 are ambiguous**:
+  - `c7dc5443` Walmart: the two captures carry identical bodies — 2,804 characters, only the session-date
+    header differs (2023/06/10 vs 2023/07/10) — so this is one utterance duplicated by the dataset and
+    resolved against two session dates. A dataset duplicate, not two confirmed visits. Verified
+    byte-for-byte.
+  - `e66b632c` baby shower 06-11 -> 07-02: rescheduled, or a second shower?
+  - `07741c44` dress-shoe donation plan 08-12 -> 12-02: a rescheduled plan.
+
+  The structural risk is real even with no destructive case confirmed: **N11 exempts only
+  event -> state**, so two dated events on one key still retire, and a date slot is a heuristic key, not
+  a proof. Extending the exemption to event-vs-event date pairs is the obvious candidate fix, measured
+  with a mutant as in this phase. It is carded as **phase 20** (`t_d5a97cd7`), with all 9 retirements to
+  be labelled pair-by-pair first; it is not done here.
 - **The quantity key is still coarse.** Flags on genuinely different activities (wake-vs-swim) are noise
   in the change log and, when both facts are selected on one page, a line in the brief. Activity-qualified
   keys would cut that noise; the labelled corpus in `eval/results/qty-pairs.json` is the measurement
   basis for deciding whether they are worth the code.
 - **Flags on cross-page pairs render no note** (page rule), so a flagged pair split across `people/user`
   and `misc/user` shows both records without the "Earlier:" line.
-- **The phase-18 accuracy numbers describe code 63521eb, not HEAD.** They are not re-measured here; the
-  fix only removes retirements, so (b) cannot get worse on the mechanism, but no new accuracy claim is
-  made. A re-run of the 74-question experiment at the fixed HEAD is the outstanding measurement
-  (it took ~39 h wall clock in phase 18).
+- **The phase-18 accuracy numbers describe code 63521eb, not HEAD.** They are not re-measured here. The
+  fix removes retirements, but it also adds 5 "Earlier:" notes, 1 selected fact and +200 tokens to the
+  74 briefs, and those changes could move answers either way. So the effect on arm (b) is **not
+  re-measured**, and no new accuracy claim is made. A re-run of the 74-question experiment at the fixed
+  HEAD is the outstanding measurement (it took ~39 h wall clock in phase 18).
 - **Extraction defects are untouched** (A5): Luna is still labelled a dog in `e61a7584`; the two Alexes
   are still merged on `people/alex`.
 - **The labels are mine, not human-adjudicated.** They are the review artefact: each row in
-  `eval/results/qty-pairs.json` carries the pair, my label and my one-line reason.
+  `eval/results/qty-pairs.json` carries the pair, my label and my one-line reason. Tes reviewed all 14
+  and agreed with 13; the H&M row is disclosed above.
 - The 75 flags the phase-18 run produced were not individually hand-checked; only the quantity pairs in
   this audit were.
 
@@ -157,6 +197,34 @@ same code path with only that one switch changed.
   the answerer.
 - `eval/qty_pair_audit.py` and `eval/qty_brief_check.py` operate on SQLite backup copies; the real
   databases and the ku-db originals were never written.
+- The corpus-wide 9-retirement figure comes from an enumeration script (`p19_allsup.py`, kept with the
+  review evidence) that I re-ran at `8251e5a`; the labels for those 9 are mine and Tes's, not
+  human-adjudicated, and only the Walmart duplication was checked byte-for-byte.
+
+## Phase 19 review corrections applied (t_a2737e8d)
+
+Tes's review (`t_420cd3bd`) accepted the code change and the measurement. Four wording overclaims were
+corrected in this commit, with no code change:
+
+- **R1** — "quantities are flagged, never retired" was too broad: the phase-15 numeric slot still retires
+  a measurement whose verb-object key matches (3 of the 9 corpus retirements). README, P6, the phase-18
+  addendum and the Decision paragraph above now scope the guarantee to `cat:qty:` and state the numeric
+  slot's residue; "provably single-valued" is replaced by "single-valued by rule", because the numeric
+  and date keys are heuristics. P6's closing sentence also wrongly listed location and occupation as
+  still-retiring attributes — both are advisory and flag; that is corrected too.
+- **R2** — P6's "every true update keeps both facts live" was false (Fitbit and MCU are retired by the
+  numeric slot); now 6 of 8 keep both facts live and 2 are retired.
+- **R3** — "(b) cannot get worse on the mechanism" was unmeasured; the brief-level changes (+5 notes,
+  +1 selected fact, +200 tokens) could move answers either way, so it now says "not re-measured".
+- **R4** — the H&M label is disclosed as arguably compatible (pre-fix destructive quoted as "3 (4 if H&M
+  is read as compatible)", precision 0.667 on that reading) and precision 1.000 is stated as resting on
+  n=2.
+
+**Item 5 (residual risk): phase 20 is carded as `t_d5a97cd7`.** Yes, it deserves its own phase: the
+numeric/date slot retires pair-by-pair unaudited, N11 has no event-vs-event exemption, and 3 of the 9
+remaining retirements are ambiguous. Tes retracted the Walmart "destructive" call after finding the two
+captures are one duplicated utterance; I verified that byte-for-byte, so the corpus has **0 confirmed
+destructive** retirements at HEAD.
 
 ## Artifacts
 
@@ -165,3 +233,5 @@ same code path with only that one switch changed.
 - `eval/qty_brief_check.py`, `eval/results/qty-brief-check.json`
 - `tests/test_phase19.py`, updated `tests/test_phase18.py`
 - `src/cairnstone/compile.py`, `docs/compile-policies.md` (P6), `README.md`
+- Review evidence (outside the repo): `p19_allsup.py` and `phase19-all-retirements-101dbs.txt`, kept with
+  the phase-19 review evidence on the Cairnstone Kanban board (task `t_420cd3bd`).

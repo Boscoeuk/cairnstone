@@ -67,7 +67,7 @@ third lost supersession is **same-page** and was not a page-scope loss at all: i
 `projects/cairnstone` "first CI run failed" fact against the same sentence restamped "as of
 2026-11-06", which the F3a provenance-stamp rule (see P7) correctly treats as one claim.
 
-**Quantity measurements are flagged, never retired (phase 19).** A quantity slot
+**A `cat:qty:` disagreement is flagged, never retired (phase 19).** A quantity slot
 (`cat:qty:<subject>:<attribute>:<unit>`) records a measurement — a count, a duration, a frequency. For a
 count the attribute is the object noun ("3 recipes"). For a duration or a frequency the key shape is
 `cat:qty:<subject>:<subject>:<unit>`, because the text does not always name what is being measured:
@@ -77,10 +77,17 @@ true fact, so a quantity disagreement is **flagged** for review and neither fact
 active, and where both are selected on one page the brief carries the "Earlier: … (contradicts …)" note
 naming the newer value. Measured with `eval/qty_pair_audit.py` over 101 databases (the 27 real brains
 plus the 74 phase-18 brains): the pre-phase-19 rule retired 12 pairs, 3 of them different attributes
-(the two wake-vs-swim pairs and sneakers-vs-running); the fixed rule retires none of them and every
-true update keeps both facts live. Cost: zero measured accuracy (phase 18 found retirement gained 1 and
-lost 2, and the gain was dedupe) and +200 tokens across 74 briefs. Single-valued attributes (age,
-location, occupation, relationship status, dates) still retire under P6.
+(the two wake-vs-swim pairs and sneakers-vs-running); the fixed rule retires none of those 3 and 2 of
+the 8 true updates, both through the numeric slot. Every pair keeps the current value live: 6 of the 8
+true updates keep both facts live and 2 (Fitbit tenure, MCU films) are retired by the numeric slot.
+Cost: zero measured accuracy (phase 18 found retirement gained 1 and lost 2, and the gain was dedupe)
+and +200 tokens across 74 briefs.
+
+The guarantee is `cat:qty:`-only. The phase-15 numeric slot (`_split_subject_slot`) still retires when
+its verb-object key matches, and 3 of the 9 retirements the fixed code makes on the 101-database corpus
+are quantity measurements (Fitbit tenure, MCU films, to-watch list). Those keys are single-valued by
+rule, not provably: the numeric and date keys are heuristics. Relationship status is the one categorical
+slot that still retires; location and occupation are advisory and flag.
 
 ## P7 — Dedupe by evidence, not by wording
 
