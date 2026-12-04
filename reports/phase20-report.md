@@ -224,7 +224,8 @@ Full suite: **260 passed** (259 before this revision + 1 new).
 ## CI
 
 Pushed through the publish guard. Original phase-20 CI: run `47309517702` on `869a310` green (pytest
-3.10, pytest 3.12, MCP import check). This revision's run id is recorded in the completion handoff.
+3.10, pytest 3.12, MCP import check). This revision: commit `041885e`, CI run `47315402406` green on the
+same three jobs.
 
 ## What is still wrong
 
